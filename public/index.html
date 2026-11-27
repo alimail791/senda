@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senda: post and broadcast everywhere</title>
+<meta name="description" content="Write once and publish to Instagram, Facebook, YouTube, X, LinkedIn, Telegram, WhatsApp broadcasts, SMS and email, every day, from one dashboard or one API. Priced in rupees.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mute:light-dark(#5d6170,#9a9db0);--line:light-dark(#e3e5ec,#262a3d);--soft:light-dark(#f4f5f9,#151829);--acc:light-dark(#1d2bd8,#7d87ff);--accink:light-dark(#fff,#0d0e18);--ok:light-dark(#137a43,#5fd394)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.4vw,58px)}h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:14px}h3{font-size:22px;margin-bottom:6px}
+a{color:var(--acc)}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}.wrap{max-width:1180px;margin:auto}
+.soft{background:var(--soft)}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:16px max(5vw,16px);max-width:1280px;margin:auto;gap:12px;flex-wrap:wrap}
+.logo{font:600 22px Spectral,serif;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}.top nav a{color:var(--mute);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--bg);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center}
+.hero p.lead{font-size:19px;color:var(--mute);margin:18px 0 26px;max-width:52ch}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.fig svg{width:100%;height:auto;display:block}
+.tag{font-size:14px;color:var(--mute);margin-top:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.feat p{color:var(--mute);margin:0}
+.plan{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.plan.hl{border:2px solid var(--acc)}.plan .p{font:500 36px Spectral,serif;white-space:nowrap}.plan ul{margin:0;padding-left:18px;font-size:15px}.plan .who{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.us{background:color-mix(in srgb,var(--acc) 9%,transparent);font-weight:500}
+pre{background:#0d0e18;color:#dfe2ff;border-radius:12px;padding:18px;font:14px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto;margin:0}
+.chans{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.chans span{border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:15px;background:var(--bg)}
+form{display:grid;gap:14px;max-width:560px}
+label{font-size:15px;font-weight:500;display:grid;gap:6px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px;width:100%}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.msg{font-weight:500;min-height:1.6em}.msg.ok{color:var(--ok)}.msg.err{color:#c0262d}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.hero,.grid3{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid4{grid-template-columns:minmax(0,1fr)}.top nav{display:none}table{font-size:13px}}
+</style></head><body>
+<header class="top"><a class="logo" href="/">Senda</a><nav><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#api">API</a><a href="/demo">Live demo</a></nav><span class="row"><a href="/app#login" style="color:var(--ink);text-decoration:none;font-weight:500">Log in</a><a class="btn pri" href="/app#signup">Start free</a></span></header>
+
+<section class="band" style="padding-top:24px"><div class="wrap hero">
+ <div>
+  <h1>Write once. Reach every channel, every day.</h1>
+  <p class="lead">Senda publishes your post to Facebook, Instagram, Telegram, Discord, WhatsApp broadcasts and email from one dashboard or one API call. Daily posts run on their own. Priced in rupees, made for Indian businesses.</p>
+  <div class="row"><a class="btn pri" href="/app#signup">Start free</a><a class="btn" href="/demo">See the demo</a></div>
+  <p class="tag">Free plan, no card needed. Paid plans by UPI or card.</p>
+ </div>
+ <div class="fig" aria-hidden="true">
+  <svg viewBox="0 0 560 420" role="img" aria-label="One post fans out to many channels">
+   <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#1d2bd8" stop-opacity=".55"/><stop offset="1" stop-color="#1d2bd8" stop-opacity=".12"/></linearGradient></defs>
+   <g id="lines" fill="none" stroke="url(#g)" stroke-width="2"></g>
+   <rect x="16" y="140" width="190" height="140" rx="14" fill="var(--soft)" stroke="var(--line)"/>
+   <rect x="32" y="158" width="64" height="10" rx="5" fill="var(--acc)" opacity=".8"/>
+   <rect x="32" y="182" width="156" height="8" rx="4" fill="var(--line)"/><rect x="32" y="198" width="140" height="8" rx="4" fill="var(--line)"/><rect x="32" y="214" width="112" height="8" rx="4" fill="var(--line)"/>
+   <rect x="32" y="238" width="80" height="28" rx="8" fill="var(--acc)"/><text x="72" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="var(--accink)" font-family="Inter,sans-serif">Publish</text>
+   <text x="111" y="306" text-anchor="middle" font-size="13" fill="var(--mute)" font-family="Inter,sans-serif">one post</text>
+   <g id="nodes" font-family="Inter,sans-serif" font-size="13"></g>
+  </svg>
+ </div>
+</div></section>
+
+<section class="band soft" id="features"><div class="wrap">
+ <h2>Everything a busy owner needs to stay visible</h2>
+ <p style="color:var(--mute);max-width:62ch;margin:0 0 32px">Shops, coaching centres, clinics and agencies use Senda to post offers, updates and daily content without opening ten apps.</p>
+ <div class="grid3">
+  <div class="feat"><h3>One post, every channel</h3><p>Pick the channels, and Senda sends the right format to each one: text, link and image. Delivery status shows for every channel.</p></div>
+  <div class="feat"><h3>Daily automations</h3><p>Set "offer of the day at 6:30 pm" or "question of the day at 9 am" once. Senda posts the next item from your content queue every day.</p></div>
+  <div class="feat"><h3>AI writer in your language</h3><p>Coming soon: give a short brief and get a month of posts in English, Tamil, Hindi and more. Today you paste a month of posts into the queue in one go.</p></div>
+  <div class="feat"><h3>WhatsApp and email broadcasts</h3><p>Reach customers where they actually read: WhatsApp lists and email campaigns, from the same post as your social media.</p></div>
+  <div class="feat"><h3>Clear delivery reports</h3><p>See which channels got each post and how many people a broadcast reached. Click and reply analytics are coming next.</p></div>
+  <div class="feat"><h3>API for developers and agencies</h3><p>Publish from your own app, website or CRM with one REST call. Webhooks tell you when posts are sent, clicked or replied to.</p></div>
+ </div>
+ <p style="margin:28px 0 0;font-weight:600">Live now</p><div class="chans" aria-label="Live channels"><span>Facebook Page</span><span>Instagram</span><span>Telegram</span><span>Discord</span><span>WhatsApp broadcast</span><span>Email</span><span>Webhooks (Zapier, Make)</span></div><p style="margin:20px 0 0;font-weight:600">Coming next</p><div class="chans" aria-label="Coming channels" style="opacity:.7"><span>YouTube and Shorts</span><span>X</span><span>LinkedIn</span><span>Threads</span><span>Pinterest</span><span>Google Business Profile</span><span>SMS</span></div>
+</div></section>
+
+<section class="band" id="pricing"><div class="wrap">
+ <h2>Simple rupee pricing</h2>
+ <p style="color:var(--mute);max-width:62ch;margin:0 0 28px">You connect your own WhatsApp Business account, so Meta bills WhatsApp message charges to you directly at its own rates. Senda adds nothing on top.</p>
+ <div class="grid4">
+  <div class="plan"><b>Free</b><span class="p">₹0</span><span class="who">To try it out</span><ul><li>1 brand, 3 social channels</li><li>30 posts a month</li><li>Scheduling</li></ul></div>
+  <div class="plan"><b>Starter</b><span class="p">₹499<span class="who"> /month</span></span><span class="who">A shop or a tutor</span><ul><li>All channels</li><li>Unlimited posts</li><li>2 daily automations</li></ul></div>
+  <div class="plan hl"><b>Growth · most popular</b><span class="p">₹1,499<span class="who"> /month</span></span><span class="who">Coaching centres, growing businesses</span><ul><li>All channels</li><li>Unlimited posts</li><li>Unlimited daily automations</li></ul></div>
+  <div class="plan"><b>Agency / API</b><span class="p">₹4,999<span class="who"> /month</span></span><span class="who">Agencies and developers</span><ul><li>Everything in Growth</li><li>Full API access</li><li>Priority support</li></ul></div>
+ </div>
+ <p class="tag">Prices exclude GST.</p>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+ <h2>Why Senda instead of a social-only tool</h2>
+ <div class="scroll"><table>
+  <thead><tr><th></th><th>Senda</th><th>Social media schedulers</th><th>Developer posting APIs</th></tr></thead>
+  <tbody>
+   <tr><td><b>Social media</b></td><td class="us">Yes</td><td>Yes</td><td>Yes</td></tr>
+   <tr><td><b>WhatsApp and email from the same post</b></td><td class="us">Yes</td><td>No</td><td>No</td></tr>
+   <tr><td><b>Daily automations from a content queue</b></td><td class="us">Yes</td><td>Mostly manual queues</td><td>Build it yourself</td></tr>
+   <tr><td><b>Public API</b></td><td class="us">Yes, Agency plan</td><td>Rare</td><td>Yes</td></tr>
+   <tr><td><b>Pay in rupees by UPI</b></td><td class="us">Yes</td><td>Usually dollars</td><td>Usually dollars</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band" id="api"><div class="wrap hero" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)">
+ <div><h2>One API call. Every channel.</h2><p style="color:var(--mute)">Send text, a link and an image or video. Choose channels, a time, or a broadcast list. Senda sends it to every channel, retries failures and reports delivery for each one.</p><a class="btn" href="/app#signup">Get an API key</a></div>
+ <pre>curl https://senda.vasulbook.com/v1/posts \
+  -H "Authorization: Bearer sk_live_..." \
+  -d '{
+    "text": "New Year sale: 30% off till Sunday",
+    "link": "https://myshop.in/sale",
+    "channels": ["instagram","facebook",
+                 "telegram","whatsapp","email"],
+    "audience": "All customers",
+    "schedule_at": "2027-01-10T18:30:00+05:30"
+  }'</pre>
+</div></section>
+
+<section class="band soft" id="join"><div class="wrap">
+ <h2>Want help getting set up?</h2>
+ <p style="color:var(--mute);max-width:58ch;margin:0 0 24px">Leave your WhatsApp number and we'll help you connect your channels and plan your daily posts. Or <a href="/app#signup">create a free account</a> and start now.</p>
+ <form id="f" novalidate>
+  <label>Your name<input name="name" required autocomplete="name"></label>
+  <label>WhatsApp number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="+91 98xxxxxxxx"></label>
+  <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
+  <label>Business type<select name="business"><option>Shop or local business</option><option>Coaching centre or tutor</option><option>Clinic or healthcare</option><option>Agency</option><option>Developer or SaaS</option><option>Other</option></select></label>
+  <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+  <div class="row"><button class="btn pri" type="submit">Request a call back</button><span class="msg" id="m" role="status"></span></div>
+ </form>
+</div></section>
+
+<footer><div class="wrap row" style="justify-content:space-between"><span>Senda · a VasulBook product</span><span><a href="/app">Log in</a> · <a href="/demo">Demo</a> · <a href="#pricing">Pricing</a></span></div></footer>
+
+<script>{
+const CH=[['Facebook','#1877f2'],['Instagram','#d6247a'],['Telegram','#229ed9'],['Discord','#5865f2'],['WhatsApp','#1fa855'],['Email','#a35a00'],['Webhook','#5b5f6e'],['YouTube (soon)','#e62117'],['LinkedIn (soon)','#0a66c2']];
+const lines=document.getElementById('lines'),nodes=document.getElementById('nodes');
+const sx=206,sy=210,x=372;
+lines.innerHTML=CH.map((c,i)=>{const y=34+i*44;return `<path d="M${sx} ${sy} C ${sx+90} ${sy}, ${x-90} ${y}, ${x} ${y}"/>`}).join('');
+nodes.innerHTML=CH.map((c,i)=>{const y=34+i*44;return `<g><rect x="${x}" y="${y-16}" width="172" height="32" rx="16" fill="var(--bg)" stroke="var(--line)"/><circle cx="${x+18}" cy="${y}" r="6" fill="${c[1]}"/><text x="${x+32}" y="${y+5}" fill="var(--ink)">${c[0]}</text></g>`}).join('');
+const f=document.getElementById('f'),m=document.getElementById('m');
+f.addEventListener('submit',async e=>{e.preventDefault();m.className='msg';
+ const d=Object.fromEntries(new FormData(f));
+ if(!d.name.trim()||d.phone.replace(/\D/g,'').length<10){m.className='msg err';m.textContent='Please add your name and a valid WhatsApp number.';return}
+ m.textContent='Saving…';
+ try{const r=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'Something went wrong');
+  f.reset();m.className='msg ok';m.textContent='Thanks. We will message you on WhatsApp.'}
+ catch(err){m.className='msg err';m.textContent=err.message}});
+}</script>
+</body></html>

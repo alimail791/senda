@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senda dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head><body>
+
+<div id="auth" hidden>
+ <div class="authbox">
+  <a class="logo" href="/">Senda</a>
+  <h1 id="authTitle">Create your free account</h1>
+  <form id="authForm" novalidate>
+   <label id="nameRow">Your name<input name="name" autocomplete="name"></label>
+   <label id="bizRow">Business name<input name="business" autocomplete="organization"></label>
+   <label>Email<input name="email" type="email" autocomplete="email" required></label>
+   <label>Password<input name="password" type="password" autocomplete="new-password" required minlength="8"></label>
+   <button class="pri" type="submit" id="authBtn">Create account</button>
+   <p class="err" id="authErr" role="alert"></p>
+  </form>
+  <p class="small" id="authSwitch"></p>
+ </div>
+</div>
+
+<div id="shell" hidden>
+ <header class="bar">
+  <a class="logo" href="/">Senda</a>
+  <span class="small" id="who"></span>
+  <button id="logout" class="ghost">Log out</button>
+ </header>
+ <nav id="tabs" class="tabs">
+  <a href="#compose">Compose</a><a href="#posts">Posts</a><a href="#channels">Channels</a><a href="#contacts">Contacts</a><a href="#automations">Daily automations</a><a href="#api">API</a><a href="#billing">Plan</a><a href="#admin" id="adminTab" hidden>Admin</a>
+ </nav>
+ <main class="main">
+
+  <section id="v-compose">
+   <div class="grid">
+    <form id="composeForm" class="col" novalidate>
+     <h2>New post</h2>
+     <label>Message<textarea name="text" rows="6" required placeholder="What do you want to tell your customers?"></textarea></label>
+     <label>Link (optional)<input name="link" type="url" placeholder="https://"></label>
+     <label>Image URL (optional, needed for Instagram)<input name="image_url" type="url" placeholder="https://.../photo.jpg"></label>
+     <div class="lbl">Post to</div>
+     <div class="chips" id="composeChannels"></div>
+     <label id="audRow" hidden>Contact list for WhatsApp and email<select name="audience" id="composeAudience"></select></label>
+     <div class="row">
+      <label class="grow">Send<select name="when" id="whenSel"><option value="now">Now</option><option value="later">At a date and time</option></select></label>
+      <label class="grow" id="atRow" hidden>Date and time (India time)<input name="at" type="datetime-local"></label>
+     </div>
+     <div class="row"><button class="pri" type="submit">Publish</button><span class="msg" id="composeMsg" role="status"></span></div>
+    </form>
+    <div class="col">
+     <h2>This month</h2>
+     <div class="stats" id="stats"></div>
+     <div class="note" id="startNote"></div>
+    </div>
+   </div>
+  </section>
+
+  <section id="v-posts" hidden>
+   <div class="row between"><h2>Posts</h2><button id="refreshPosts" class="ghost">Refresh</button></div>
+   <div id="postList"></div>
+  </section>
+
+  <section id="v-channels" hidden>
+   <div class="grid">
+    <div class="col"><h2>Connected channels</h2><div id="chList"></div></div>
+    <form id="chForm" class="col card" novalidate>
+     <h2>Connect a channel</h2>
+     <label>Type<select name="type" id="chType"></select></label>
+     <p class="small" id="chHelp"></p>
+     <label>Name shown in Senda<input name="name" placeholder="e.g. Shop Telegram channel"></label>
+     <div id="chFields"></div>
+     <div class="row"><button class="pri" type="submit">Test and save</button><span class="msg" id="chMsg" role="status"></span></div>
+     <p class="small">Credentials are encrypted before they are stored.</p>
+    </form>
+   </div>
+  </section>
+
+  <section id="v-contacts" hidden>
+   <div class="grid">
+    <div class="col"><h2>Contact lists</h2><div id="ctList"></div></div>
+    <form id="ctForm" class="col card" novalidate>
+     <h2>Add contacts</h2>
+     <label>List name<input name="list" placeholder="e.g. Customers" required></label>
+     <label>Contacts, one per line: name, phone, email<textarea name="rows" rows="8" placeholder="Ravi, 9876543210, ravi@example.com&#10;Priya, +91 98400 12345"></textarea></label>
+     <p class="small">Paste from Excel or Google Sheets. 10-digit numbers get +91 added. Only add people who agreed to hear from you.</p>
+     <div class="row"><button class="pri" type="submit">Add to list</button><span class="msg" id="ctMsg" role="status"></span></div>
+    </form>
+   </div>
+  </section>
+
+  <section id="v-automations" hidden>
+   <div class="grid">
+    <div class="col"><h2>Daily automations</h2><p class="small">Each automation posts the next item from its queue once a day at its time (India time).</p><div id="auList"></div></div>
+    <form id="auForm" class="col card" novalidate>
+     <h2>New automation</h2>
+     <label>Name<input name="name" value="Offer of the day"></label>
+     <label>Time every day<input name="time" type="time" value="09:00"></label>
+     <div class="lbl">Channels</div><div class="chips" id="auChannels"></div>
+     <label>Contact list for WhatsApp and email<select name="audience" id="auAudience"></select></label>
+     <div class="row"><button class="pri" type="submit">Create</button><span class="msg" id="auMsg" role="status"></span></div>
+    </form>
+   </div>
+  </section>
+
+  <section id="v-api" hidden>
+   <div class="grid">
+    <div class="col">
+     <h2>API keys</h2>
+     <div id="keyList"></div>
+     <div class="row"><button class="pri" id="newKey">Create API key</button><span class="msg" id="keyMsg" role="status"></span></div>
+     <pre id="newKeyBox" hidden></pre>
+    </div>
+    <div class="col">
+     <h2>Publish with one call</h2>
+     <pre id="apiDoc"></pre>
+     <p class="small">Channels can be IDs, types (telegram, facebook, instagram, whatsapp, email, discord, webhook) or names. Check delivery with GET /v1/posts/ID. List channels with GET /v1/channels.</p>
+    </div>
+   </div>
+  </section>
+
+  <section id="v-billing" hidden>
+   <h2>Your plan</h2>
+   <p id="planNow"></p>
+   <div class="plans" id="planCards"></div>
+   <p class="small">Prices exclude GST. Each payment adds 30 days. WhatsApp message charges are billed by Meta to your own WhatsApp Business account.</p>
+  </section>
+
+  <section id="v-admin" hidden>
+   <h2>Users</h2><div class="scroll"><table id="adUsers"></table></div>
+   <h2 style="margin-top:28px">Waitlist</h2><div class="scroll"><table id="adWait"></table></div>
+  </section>
+ </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body></html>

@@ -1,0 +1,21 @@
+{
+  "name": "senda",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Senda: write once, publish to social media, Telegram, WhatsApp broadcasts and email, on a schedule or every day.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.1"
+  }
+}

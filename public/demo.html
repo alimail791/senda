@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senda demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working control room — calm, precise, ready to send.
+   IDEA: a dispatch desk: one message in, fanned out to many channels on a timetable.
+   PICTURE: the working tool itself — composer with live fan-out to channel lanes, plus API console.
+   COLOUR and TYPE: white, ink #14110f, ultramarine #1d2bd8 accent, cool grey; night #0d0e18. Spectral titles, Inter body.
+   LAYOUT: modest title, tab row, tool fills screen; two columns above 900px, stacks below. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mute:light-dark(#5d6170,#9a9db0);--line:light-dark(#e3e5ec,#262a3d);--soft:light-dark(#f4f5f9,#151829);--acc:light-dark(#1d2bd8,#7d87ff);--accink:light-dark(#fff,#0d0e18);--ok:light-dark(#137a43,#5fd394);--warn:light-dark(#a35a00,#f1b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px;margin-bottom:12px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+header p{color:var(--mute);margin:6px 0 0;max-width:68ch}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:18px}
+nav a{padding:12px 14px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:2px solid transparent;min-height:44px}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--soft);border-radius:12px;padding:18px}
+label{font-size:14px;font-weight:500;display:block;margin:12px 0 6px}
+textarea,input,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:120px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;user-select:none}
+.chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
+.chip.off{opacity:.45;cursor:not-allowed}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.lane{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lane b{font-weight:600}.lane .pv{color:var(--mute);overflow-wrap:anywhere}
+.cnt{font-variant-numeric:tabular-nums;white-space:nowrap}.cnt.bad{color:#c0262d}
+.small{font-size:13px;color:var(--mute)}
+pre{background:#0d0e18;color:#dfe2ff;border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;margin:0}
+.item{padding:14px 0;border-bottom:1px solid var(--line)}
+.item .t{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{font-size:13px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.st.sent{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.st.queued{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.st.fail{color:#c0262d;background:#c0262d22}
+.sw{position:relative;width:48px;height:28px;border-radius:14px;background:var(--line);border:0;padding:0;min-height:28px;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--acc)}.sw.on::after{left:23px}
+@media(prefers-reduced-motion:reduce){.sw::after{transition:none}}
+.ep{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.m{font:600 12px ui-monospace,monospace;padding:3px 7px;border-radius:5px;background:var(--acc);color:var(--accink)}
+.m.g{background:var(--ok)}.m.d{background:#c0262d;color:#fff}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.stat div{background:var(--soft);border-radius:10px;padding:12px}.stat b{display:block;font:500 clamp(22px,3vw,30px) Spectral,serif}
+@media(max-width:600px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{grid-template-columns:minmax(0,1fr) auto}.lane .pv{grid-column:1/-1;grid-row:2}}
+[hidden]{display:none!important}
+.bar{display:grid;grid-template-columns:10em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;padding:6px 0}
+.bar i{display:block;height:14px;border-radius:4px}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.plan{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.plan.hl{border:2px solid var(--acc)}.plan .p{font:500 32px Spectral,serif;white-space:nowrap}.plan ul{margin:0;padding-left:18px;font-size:14px}
+#cmp th,#cmp td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+#cmp th{font-weight:600}#cmp tr:last-child td{border:0}#cmp td.us{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+@media(max-width:600px){.bar{grid-template-columns:7em minmax(0,1fr) 3.5em}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style></head><body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<p style="margin:0 0 8px"><a href="/" style="color:var(--acc)">← Senda home</a></p><h1>Write once, publish everywhere, every day</h1>
+<p>Interactive demo with sample data. <a href="/app#signup">Create a free account</a> to post for real. The demo shows planned features too: companies and users post to social media, Telegram, WhatsApp broadcasts, email lists and SMS from one call, on a schedule or a daily automation.</p>
+<nav id="tabs"><a href="#compose">Compose</a><a href="#queue">Queue</a><a href="#automations">Daily automations</a><a href="#content">Content queue</a><a href="#analytics">Analytics</a><a href="#channels">Channels</a><a href="#api">API</a><a href="#plans">Plans</a></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+<section id="v-compose"><div class="grid">
+ <div>
+  <div class="stat" id="stats"></div>
+  <label for="msg">Message</label>
+  <textarea id="msg">NEET 2027 crash batch starts 1 Dec 🎯 Daily mock tests, doubt-clearing and rank analysis. First 3 days free.</textarea>
+  <label for="link">Link (auto-shortened, tracked per channel)</label>
+  <input id="link" value="https://yneet.in/crash">
+  <label for="media">Image or video (YouTube, Shorts, Pinterest, TikTok need one)</label>
+  <input id="media" type="file" accept="image/*,video/*">
+  <label>Post to</label><div class="chips" id="pick"></div>
+  <div class="row" style="margin-top:14px">
+   <div style="flex:1 1 200px"><label for="when" style="margin-top:0">When</label><input id="when" type="datetime-local"></div>
+   <div style="flex:1 1 160px"><label for="aud" style="margin-top:0">Broadcast list</label><select id="aud"><option>All contacts (4,210)</option><option>NEET leads (1,860)</option><option>Parents (920)</option><option>Tutors (340)</option></select></div>
+  </div>
+  <div class="row" style="margin-top:16px"><button class="pri" id="now">Post now</button><button id="sched">Schedule</button><button id="cpy1">Copy as API call</button></div>
+  <p class="small">Sample data. Nothing is actually sent from this prototype.</p>
+ </div>
+ <div>
+  <h2>How it fans out</h2>
+  <div id="lanes"></div>
+  <h2 style="margin-top:22px">Same post as one API request</h2>
+  <pre id="req"></pre>
+ </div>
+</div></section>
+
+<section id="v-queue" hidden><h2>Queue and history</h2><p class="small">Every post, each channel's delivery state. Failed channels retry 3 times, then alert by webhook.</p><div id="qlist"></div></section>
+
+<section id="v-automations" hidden><div class="grid">
+ <div><h2>Daily automations</h2><p class="small">Rules that post on their own. Content comes from a template, a content queue you fill in advance, an RSS/product feed, or an AI writer.</p><div id="rules"></div></div>
+ <div class="card"><h2>New automation</h2>
+  <label for="rn">Name</label><input id="rn" value="Daily offer of the day">
+  <label for="rt">Time (every day)</label><input id="rt" type="time" value="18:30">
+  <label for="rs">Content source</label><select id="rs"><option>Content queue (next unused post)</option><option>Template with variables</option><option>Product feed / RSS</option><option>AI writer from a brief</option></select>
+  <label>Channels</label><div class="chips" id="rpick"></div>
+  <div class="row" style="margin-top:16px"><button class="pri" id="addr">Add automation</button></div>
+ </div>
+</div></section>
+
+<section id="v-content" hidden><div class="grid">
+ <div><h2>Content queue: question of the day</h2><p class="small">Daily automations post the next approved item. Fill a whole month at once, review, approve.</p><div id="cq"></div></div>
+ <div class="card"><h2>Fill with AI</h2>
+  <label for="brief">Brief</label><textarea id="brief">NEET biology MCQ, one per day, with a hint and a link to the full mock test</textarea>
+  <div class="row"><div style="flex:1 1 120px"><label for="days">Days</label><select id="days"><option>7</option><option selected>30</option></select></div>
+  <div style="flex:1 1 160px"><label for="lang">Language</label><select id="lang"><option>English</option><option>Tamil + English</option><option>Hindi + English</option></select></div></div>
+  <label for="tone">Each post also gets</label><select id="tone"><option>Short caption for X / Threads</option><option>Image card for Instagram / Pinterest</option><option>15-second Shorts script</option></select>
+  <div class="row" style="margin-top:16px"><button class="pri" id="gen">Generate drafts</button><button id="appall">Approve all</button></div>
+  <p class="small">In the real product an AI model writes these from the brief. Here they are samples.</p>
+ </div>
+</div></section>
+
+<section id="v-analytics" hidden>
+ <h2>Last 7 days, all brands</h2>
+ <div class="stat" id="astats"></div>
+ <div class="grid">
+  <div><h2>Clicks by channel</h2><div id="abars"></div></div>
+  <div class="card"><h2>What to do next</h2><div id="tips"></div></div>
+ </div>
+ <p class="small">Sample data.</p>
+</section>
+
+<section id="v-plans" hidden>
+ <h2>Plans in rupees, built for Indian businesses</h2>
+ <p class="small">Proposed pricing for the prototype. WhatsApp and SMS are charged from Senda credits at Meta's or the operator's rate plus a small margin, so heavy senders pay for what they send.</p>
+ <div id="plans" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0 30px"></div>
+ <h2>Against the tools people already know</h2>
+ <table class="stack" id="cmp" style="width:100%;border-collapse:collapse"></table>
+ <p class="small">Competitor prices as published by each company in 2026; they may change.</p>
+</section>
+
+<section id="v-channels" hidden><h2>Connected channels</h2><p class="small">Each workspace connects its own accounts once (OAuth for social, Business API for WhatsApp, verified domain for email, DLT sender ID for SMS in India).</p><div id="chs"></div></section>
+
+<section id="v-api" hidden><div class="grid">
+ <div><h2>Publishing API</h2>
+  <div class="card" style="margin-bottom:16px"><div class="small">Your API key</div><div class="row"><code id="key" style="flex:1">sk_live_7Hq2…f91c</code><button id="cpyk">Copy</button><button id="rot">Rotate</button></div></div>
+  <div id="eps"></div>
+  <h2 style="margin-top:22px">Webhook events</h2>
+  <p class="small">post.sent · post.failed · post.clicked · contact.replied · contact.unsubscribed · automation.ran</p>
+ </div>
+ <div><h2>Try it</h2>
+  <div class="row" style="margin-bottom:8px"><select id="tryep" style="flex:1"></select><button class="pri" id="run">Send</button></div>
+  <textarea id="body" style="font:13px/1.5 ui-monospace,monospace;min-height:220px"></textarea>
+  <div class="small" style="margin:10px 0 6px">Response</div><pre id="resp">// press Send</pre>
+ </div>
+</div></section>
+</div></main>
+<div class="toast" id="toast"></div>
+
+<script>{
+const CH=[
+ {id:'instagram',n:'Instagram',c:'#d6247a',lim:2200,on:1},{id:'facebook',n:'Facebook Page',c:'#1877f2',lim:63206,on:1},
+ {id:'x',n:'X',c:'#5b5f6e',lim:280,on:1},{id:'linkedin',n:'LinkedIn',c:'#0a66c2',lim:3000,on:1},
+ {id:'youtube',n:'YouTube video',c:'#e62117',lim:5000,on:1,media:'video'},{id:'shorts',n:'YouTube Shorts',c:'#ff4e45',lim:100,on:1,media:'video'},
+ {id:'ytcomm',n:'YouTube Community',c:'#b3170f',lim:1500,on:1},{id:'threads',n:'Threads',c:'#3d3f49',lim:500,on:1},
+ {id:'pinterest',n:'Pinterest',c:'#bd081c',lim:500,on:1,media:'image'},{id:'tiktok',n:'TikTok',c:'#25c2d4',lim:2200,on:0,media:'video'},
+ {id:'snapchat',n:'Snapchat',c:'#c9b800',lim:250,on:0,media:'image'},{id:'reddit',n:'Reddit',c:'#ff4500',lim:40000,on:0},
+ {id:'gbp',n:'Google Business Profile',c:'#34a853',lim:1500,on:1},{id:'discord',n:'Discord',c:'#5865f2',lim:2000,on:1},
+ {id:'sharechat',n:'ShareChat / Moj',c:'#e8a200',lim:1000,on:0,media:'video'},{id:'telegram',n:'Telegram channel',c:'#229ed9',lim:4096,on:1},
+ {id:'whatsapp',n:'WhatsApp broadcast',c:'#1fa855',lim:1024,on:1},{id:'email',n:'Email broadcast',c:'#a35a00',lim:1e6,on:1},
+ {id:'sms',n:'SMS',c:'#6b4bd8',lim:160,on:1}];
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let st={pick:['instagram','facebook','youtube','shorts','x','threads','telegram','whatsapp'],rpick:['telegram','whatsapp','x'],
+ queue:[{id:'pst_8f21',t:'Today 09:00',msg:'Question of the day: Which enzyme…',ch:{telegram:'sent',whatsapp:'sent',x:'sent'}},
+  {id:'pst_8f22',t:'Today 13:00',msg:'TestMandi: 40% off full mock packs till Sunday',ch:{instagram:'sent',facebook:'sent',shorts:'sent',pinterest:'sent',gbp:'sent',email:'sent',sms:'fail'}},
+  {id:'pst_8f23',t:'Tomorrow 09:00',msg:'Question of the day (from content queue)',ch:{telegram:'queued',whatsapp:'queued',x:'queued'}}],
+ rules:[{n:'Question of the day',t:'09:00',s:'Content queue (next unused post)',ch:['telegram','whatsapp','x'],on:1},
+  {n:'New tests on TestMandi',t:'12:00',s:'Product feed / RSS',ch:['instagram','facebook','linkedin','threads','ytcomm'],on:1},
+  {n:'Weekly parent newsletter (Sundays)',t:'19:00',s:'AI writer from a brief',ch:['email','whatsapp'],on:0}]};
+try{const s=JSON.parse(localStorage.getItem('sp_state2'));if(s)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem('sp_state2',JSON.stringify(st))}catch(e){}};
+const ch=id=>CH.find(c=>c.id===id);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
+const chips=(el,key)=>{el.innerHTML=CH.map(c=>`<span class="chip ${st[key].includes(c.id)?'on':''} ${c.on?'':'off'}" data-id="${c.id}" role="checkbox" tabindex="0" aria-checked="${st[key].includes(c.id)}"><i class="dot" style="background:${c.c}"></i>${c.n}</span>`).join('');
+ el.onclick=e=>{const x=e.target.closest('.chip');if(!x)return;const id=x.dataset.id;if(!ch(id).on){toast(ch(id).n+' is not connected yet');return}
+  st[key]=st[key].includes(id)?st[key].filter(i=>i!==id):[...st[key],id];save();renderAll()};
+ el.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.target.click()}}};
+const mediaName=()=>{const f=$('#media').files[0];return f?f.name:null};
+const mediaType=()=>{const f=$('#media').files[0];return f?(f.type.startsWith('video')?'video':'image'):null};
+const payload=()=>{const w=$('#when').value;return{text:$('#msg').value,link:$('#link').value,channels:st.pick,
+ media:mediaName()?{upload:mediaName(),type:mediaType()}:null,
+ youtube:st.pick.some(c=>c==='youtube'||c==='shorts')?{title:$('#msg').value.slice(0,90),privacy:'public',tags:['NEET','mock test']}:undefined,
+ audience:$('#aud').value.replace(/ \(.*/,''),schedule_at:w?new Date(w).toISOString():null,
+ overrides:{x:{shorten:true},sms:{append_link:true}}}};
+const curl=()=>`curl https://senda.vasulbook.com/v1/posts \\\n  -H "Authorization: Bearer sk_live_…" \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(payload(),null,2)}'`;
+function renderCompose(){chips($('#pick'),'pick');const m=$('#msg').value+' '+$('#link').value;
+ $('#lanes').innerHTML=st.pick.length?st.pick.map(id=>{const c=ch(id),n=c.id==='x'?$('#msg').value.length+24:m.length,bad=n>c.lim;
+  const pv=c.id==='email'?'Subject: '+esc($('#msg').value.slice(0,50))+'…':c.id==='sms'?esc(m.slice(0,140))+(m.length>140?'…':''):esc(m.slice(0,90))+(m.length>90?'…':'');
+  const mt=mediaType(),need=c.media&&(!mt||(c.media==='video'&&mt!=='video'));
+  return `<div class="lane"><b><i class="dot" style="background:${c.c};display:inline-block;margin-right:6px"></i>${c.n}</b><span class="pv">${pv}${need?`<br><span style="color:#c0262d">Needs ${c.media==='video'?'a video':'an image or video'}</span>`:''}</span><span class="cnt ${bad?'bad':''}">${c.lim>9e5?'—':n+' / '+c.lim}</span></div>`}).join('')
+  +(st.pick.some(id=>{const c=ch(id);return (c.id==='x'?$('#msg').value.length+24:m.length)>c.lim})?'<p class="small" style="color:#c0262d">Red counts are over the limit: the API auto-trims or splits into a thread/second SMS, or you add a per-channel override.</p>':'')
+  :'<p class="small">Pick at least one channel.</p>';
+ $('#req').textContent=curl();
+ const s=st.queue.flatMap(q=>Object.values(q.ch));
+ $('#stats').innerHTML=[['Posts today',st.queue.filter(q=>q.t.startsWith('Today')).length],['Deliveries sent',s.filter(x=>x==='sent').length],['Queued',s.filter(x=>x==='queued').length],['Automations on',st.rules.filter(r=>r.on).length]].map(([a,b])=>`<div><span class="small">${a}</span><b>${b}</b></div>`).join('')}
+function renderQueue(){$('#qlist').innerHTML=st.queue.slice().reverse().map(q=>`<div class="item"><div class="row" style="justify-content:space-between"><span class="t">${esc(q.t)}</span><code class="small">${q.id}</code></div><div style="margin:4px 0 8px">${esc(q.msg)}</div><div class="chips">${Object.entries(q.ch).map(([k,v])=>`<span class="small">${ch(k).n} <span class="st ${v}">${v==='fail'?'failed · retrying':v}</span></span>`).join('')}</div></div>`).join('')||'<p class="small">No posts yet.</p>'}
+function renderRules(){chips($('#rpick'),'rpick');$('#rules').innerHTML=st.rules.map((r,i)=>`<div class="item row" style="justify-content:space-between;flex-wrap:nowrap"><div><div><span class="t">${esc(r.t)}</span> · ${esc(r.n)}</div><div class="small">${esc(r.s)} → ${r.ch.map(c=>ch(c).n).join(', ')}</div></div><div class="row" style="flex-wrap:nowrap"><button class="sw ${r.on?'on':''}" data-i="${i}" aria-label="Toggle ${esc(r.n)}" aria-pressed="${!!r.on}"></button><button data-del="${i}" aria-label="Delete">✕</button></div></div>`).join('')}
+function renderChannels(){$('#chs').innerHTML=CH.map((c,i)=>`<div class="item row" style="justify-content:space-between;flex-wrap:nowrap"><div><i class="dot" style="background:${c.c};display:inline-block;margin-right:8px"></i><b>${c.n}</b><div class="small">${c.on?'Connected · limit '+(c.lim>9e5?'none':c.lim+' chars'):'Not connected'}</div></div><button data-ch="${i}" class="${c.on?'':'pri'}">${c.on?'Disconnect':'Connect'}</button></div>`).join('')}
+const EPS=[['POST','/v1/posts','Publish now or schedule to many channels'],['GET','/v1/posts/{id}','Delivery status per channel'],['DELETE','/v1/posts/{id}','Cancel a scheduled post'],['POST','/v1/automations','Create a daily/weekly rule'],['POST','/v1/queue','Add posts to a content queue'],['GET','/v1/channels','List connected channels'],['POST','/v1/contacts/import','Upload broadcast lists (CSV/JSON)'],['GET','/v1/analytics','Reach, clicks, replies by channel']];
+const BODIES={'/v1/posts':()=>JSON.stringify(payload(),null,2),'/v1/automations':()=>JSON.stringify({name:'Question of the day',cron:'0 9 * * *',timezone:'Asia/Kolkata',source:{type:'queue',queue_id:'q_daily_mcq'},channels:['telegram','whatsapp','x']},null,2),'/v1/queue':()=>JSON.stringify({queue_id:'q_daily_mcq',items:[{text:'Q: Which organelle is the powerhouse of the cell?'},{text:'Q: SI unit of power?'}]},null,2)};
+function renderApi(){$('#eps').innerHTML=EPS.map(([m,p,d])=>`<div class="ep"><span class="m ${m==='GET'?'g':m==='DELETE'?'d':''}">${m}</span><code>${p}</code><span class="small" style="flex-basis:100%">${d}</span></div>`).join('');
+ const sel=$('#tryep');if(!sel.options.length){sel.innerHTML=EPS.filter(e=>e[0]==='POST').map(e=>`<option>${e[1]}</option>`).join('');sel.onchange=()=>{$('#body').value=(BODIES[sel.value]||(()=>'{}'))()};sel.onchange()}}
+const TOPICS=[['Which organelle is called the powerhouse of the cell?','Mitochondria'],['Which hormone lowers blood glucose?','Insulin'],['Site of photosynthesis in a plant cell?','Chloroplast'],['Functional unit of the kidney?','Nephron'],['Which blood cells fight infection?','White blood cells'],['Where does fertilisation occur in humans?','Fallopian tube'],['Which vitamin deficiency causes scurvy?','Vitamin C'],['Genetic material of most viruses that infect plants?','RNA'],['Largest gland in the human body?','Liver'],['Which plant hormone promotes cell division?','Cytokinin']];
+if(!st.cq)st.cq=TOPICS.slice(0,4).map((t,i)=>({q:t[0],a:t[1],ok:i<2}));
+const day=i=>{const d=new Date();d.setDate(d.getDate()+i+1);return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})};
+function renderContent(){$('#cq').innerHTML=st.cq.map((c,i)=>`<div class="item"><div class="row" style="justify-content:space-between"><span class="t">${day(i)} · 09:00</span><span class="st ${c.ok?'sent':'queued'}">${c.ok?'approved':'draft'}</span></div><div style="margin:4px 0">Q: ${esc(c.q)}</div><div class="small">Answer reveal at 18:00: ${esc(c.a)} · link yneet.in/mock</div><div class="row" style="margin-top:6px">${c.ok?'':`<button data-ok="${i}">Approve</button>`}<button data-rm="${i}">Remove</button></div></div>`).join('')||'<p class="small">Queue is empty. The automation will skip days until you add posts.</p>'}
+const AN=[['whatsapp',3120,612],['telegram',2480,388],['instagram',5400,301],['shorts',8900,276],['email',4210,198],['facebook',3900,121],['x',2100,64],['threads',1300,41],['gbp',860,58],['sms',1500,37]];
+function renderAnalytics(){const r=AN.reduce((a,x)=>a+x[1],0),c=AN.reduce((a,x)=>a+x[2],0),mx=Math.max(...AN.map(x=>x[2]));
+ $('#astats').innerHTML=[['Reach',r.toLocaleString('en-IN')],['Link clicks',c.toLocaleString('en-IN')],['Click rate',(c/r*100).toFixed(1)+'%'],['WhatsApp replies','143']].map(([a,b])=>`<div><span class="small">${a}</span><b>${b}</b></div>`).join('');
+ $('#abars').innerHTML=AN.map(([id,,k])=>`<div class="bar"><span>${ch(id).n}</span><i style="width:${k/mx*100}%;background:${ch(id).c}"></i><span>${k}</span></div>`).join('');
+ $('#tips').innerHTML=['WhatsApp and Telegram bring 48% of clicks from 17% of reach. Keep the question of the day there.','Shorts has the biggest reach but few clicks: add the link to the pinned comment and the description.','X and Threads are weakest. Post there 3 times a week, not daily.','Best time this week: 7–9 pm. Move the 13:00 offer post to 19:00.'].map(t=>`<p style="margin:0 0 10px">${t}</p>`).join('')}
+const PLANS=[['Free','₹0',['1 brand, 3 social channels','30 posts a month','Scheduling only'],0],['Starter','₹499',['1 brand, all social channels + YouTube','Unlimited posts','2 daily automations','WhatsApp, SMS, email from credits'],0],['Growth','₹1,499',['3 brands, all channels','Unlimited automations','AI writer, 300 posts a month','Analytics and best-time tips'],1],['Agency / API','₹4,999',['15 brands, client logins','Full API and webhooks','White-label dashboard','Priority support'],0]];
+const CMP=[['','This tool','Buffer','Hootsuite','SocialPilot','Ayrshare'],['Who it is for','Indian SMBs, coaches, agencies, developers','Creators, small teams','Large teams, enterprises','Agencies, teams','Developers building apps'],['Starting price','Free, then ₹499/mo','Free (3 channels), then $6/mo per channel','Enterprise-level','$50/mo team plans','$299/mo for 10 brands'],['Social media + YouTube','Yes','Yes','Yes','Yes','Yes, API only'],['WhatsApp, SMS, email broadcasts','Yes, one post','No','No','No','No'],['Telegram channel','Yes','No','No','No','Yes'],['Daily automations + content queue','Yes, with AI writer','Queue','Queue','Queue','Build it yourself'],['Public API','Yes, Agency plan','No','Enterprise plans','No','Yes'],['Pay in rupees, UPI','Yes','No','No','No','No']];
+function renderPlans(){$('#plans').innerHTML=PLANS.map(([n,p,f,h])=>`<div class="plan ${h?'hl':''}"><b>${n}${h?' · most popular':''}</b><span class="p">${p}<span class="small"> /month</span></span><ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+ $('#cmp').innerHTML=`<thead><tr>${CMP[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${CMP.slice(1).map(r=>`<tr>${r.map((c,i)=>`<td class="${i===1?'us':''}">${i===0?'<b>'+c+'</b>':c}</td>`).join('')}</tr>`).join('')}</tbody>`}
+function renderAll(){renderCompose();renderQueue();renderRules();renderChannels();renderApi();renderContent();renderAnalytics();renderPlans()}
+const enqueue=(msg,chs,when)=>{const id='pst_'+Math.random().toString(16).slice(2,6);const q={id,t:when,msg:msg.slice(0,80),ch:Object.fromEntries(chs.map(c=>[c,'queued']))};st.queue.push(q);save();
+ if(when==='Now'){setTimeout(()=>{chs.forEach(c=>q.ch[c]=c==='sms'&&Math.random()<.3?'fail':'sent');q.t='Today '+new Date().toTimeString().slice(0,5);save();renderAll()},1400)}return id};
+$('#now').onclick=()=>{if(!st.pick.length)return toast('Pick a channel first');enqueue($('#msg').value,st.pick,'Now');renderAll();toast('Sending to '+st.pick.length+' channels…')};
+$('#sched').onclick=()=>{const w=$('#when').value;if(!w)return toast('Choose a date and time');if(!st.pick.length)return toast('Pick a channel first');enqueue($('#msg').value,st.pick,new Date(w).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}));renderAll();toast('Scheduled')};
+const copy=(t,m)=>{navigator.clipboard.writeText(t).then(()=>toast(m),()=>toast('Copy blocked here — select the text instead'))};
+$('#cpy1').onclick=()=>copy(curl(),'API call copied');$('#cpyk').onclick=()=>copy('sk_live_7Hq2demo','Key copied (demo)');
+$('#rot').onclick=()=>{$('#key').textContent='sk_live_'+Math.random().toString(36).slice(2,6)+'…'+Math.random().toString(16).slice(2,6);toast('Key rotated — old key works for 24h')};
+['#msg','#link','#when','#aud'].forEach(s=>$(s).addEventListener('input',renderCompose));$('#media').addEventListener('change',renderCompose);
+$('#rules').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.i){st.rules[t.dataset.i].on^=1}else if(t.dataset.del){st.rules.splice(t.dataset.del,1)}save();renderAll()};
+$('#addr').onclick=()=>{if(!st.rpick.length)return toast('Pick a channel');st.rules.push({n:$('#rn').value||'Untitled',t:$('#rt').value,s:$('#rs').value,ch:[...st.rpick],on:1});save();renderAll();toast('Automation added — runs daily at '+$('#rt').value)};
+$('#chs').onclick=e=>{const t=e.target.closest('button');if(!t)return;const c=CH[t.dataset.ch];c.on^=1;if(!c.on){st.pick=st.pick.filter(i=>i!==c.id);st.rpick=st.rpick.filter(i=>i!==c.id)}save();renderAll();toast(c.n+(c.on?' connected':' disconnected'))};
+$('#run').onclick=()=>{let b;try{b=JSON.parse($('#body').value)}catch(e){$('#resp').textContent='400 Bad Request\n{"error":"invalid_json","message":"'+e.message.replace(/"/g,"'")+'"}';return}
+ const ep=$('#tryep').value;let r;
+ if(ep==='/v1/posts'){const bad=(b.channels||[]).filter(c=>!ch(c)||!ch(c).on);if(!b.text||!(b.channels||[]).length){r={status:'422',body:{error:'validation',message:'text and channels are required'}}}
+  else{const ok=b.channels.filter(c=>!bad.includes(c)),id=enqueue(b.text,ok,b.schedule_at?new Date(b.schedule_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Now');
+   r={status:'202 Accepted',body:{id,status:b.schedule_at?'scheduled':'sending',channels:Object.fromEntries(ok.map(c=>[c,'queued'])),rejected:bad.map(c=>({channel:c,reason:'not_connected'})),estimated_reach:4210}};renderAll()}}
+ else if(ep==='/v1/automations'){st.rules.push({n:b.name||'API rule',t:(b.cron||'0 9').split(' ').slice(0,2).reverse().map(x=>x.padStart(2,'0')).join(':'),s:'Via API',ch:(b.channels||[]).filter(ch),on:1});save();renderAll();r={status:'201 Created',body:{id:'aut_'+Math.random().toString(16).slice(2,6),next_run:'tomorrow 09:00 IST'}}}
+ else r={status:'200 OK',body:{ok:true,received:Array.isArray(b.items)?b.items.length:1}};
+ $('#resp').textContent=r.status+'\n'+JSON.stringify(r.body,null,2)};
+$('#cq').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.ok)st.cq[t.dataset.ok].ok=true;else st.cq.splice(t.dataset.rm,1);save();renderAll()};
+$('#gen').onclick=()=>{const n=+$('#days').value;const start=st.cq.length;for(let i=0;i<n;i++){const t=TOPICS[(start+i)%TOPICS.length];st.cq.push({q:t[0],a:t[1],ok:false})}save();renderAll();toast(n+' drafts added — review and approve')};
+$('#appall').onclick=()=>{st.cq.forEach(c=>c.ok=true);save();renderAll();toast('All approved')};
+const views=['compose','queue','automations','content','analytics','channels','api','plans'];
+const route=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'compose';views.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v))};
+addEventListener('hashchange',route);route();renderAll();
+}</script></body></html>
