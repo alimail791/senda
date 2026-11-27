@@ -75,12 +75,12 @@ $("#whenSel").addEventListener("change", (e) => { $("#atRow").hidden = e.target.
 $("#composeForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.target, d = Object.fromEntries(new FormData(f)), m = $("#composeMsg");
-  const body = { text: d.text, link: d.link, image_url: d.image_url, channels: checked(f, "ch"), audience: $("#audRow").hidden ? "" : d.audience };
+  const body = { text: d.text, link: d.link, image_url: d.image_url, video_url: d.video_url, channels: checked(f, "ch"), audience: $("#audRow").hidden ? "" : d.audience };
   if (d.when === "later") { if (!d.at) return say(m, "Choose a date and time."); body.schedule_at = new Date(d.at).toISOString(); }
   busy(f.querySelector("button[type=submit]"), async () => {
     try {
       await api("/api/posts", { body });
-      f.text.value = ""; f.link.value = ""; f.image_url.value = "";
+      f.text.value = ""; f.link.value = ""; f.image_url.value = ""; f.video_url.value = "";
       say(m, body.schedule_at ? "Scheduled." : "Sending now. Check Posts for delivery.", true);
       ME.usage.posts++; renderCompose();
     } catch (err) { say(m, err.message); }
@@ -116,7 +116,7 @@ function renderChannels() {
 function chFields() {
   const t = ME.types[$("#chType").value];
   $("#chHelp").textContent = t.help;
-  $("#chFields").innerHTML = t.fields.map((f) => `<label>${esc(f.label)}<input name="cfg_${f.key}" ${f.secret ? 'type="password" autocomplete="off"' : ""}></label>`).join("");
+  $("#chFields").innerHTML = t.fields.map((f) => `<label>${esc(f.label)}${f.optional ? " (optional)" : ""}<input name="cfg_${f.key}" ${f.secret ? 'type="password" autocomplete="off"' : ""}></label>`).join("");
 }
 $("#chType").addEventListener("change", chFields);
 $("#chForm").addEventListener("submit", (e) => {
@@ -180,6 +180,12 @@ async function renderAutomations() {
       <div class="small">${a.channel_ids.map(name).map(esc).join(", ")}${a.audience_list ? ` · list: ${esc(a.audience_list)}` : ""} · ${a.active ? `<b>${a.queued}</b> posts queued` : "paused"}</div>
       ${(a.items || []).map((i) => `<div class="qi"><span>${esc(i.text).slice(0, 200)}</span><button class="ghost" data-rmitem="${i.id}" aria-label="Remove">✕</button></div>`).join("")}
       <form class="addItems" data-id="${a.id}"><label>Add posts to the queue, one per line<textarea name="items" rows="3" placeholder="Today's offer: ..."></textarea></label><button>Add to queue</button></form>
+      <form class="aiform" data-ai="${a.id}"><div class="lbl">Write with AI</div>${aiNote()}
+        <label>What should the posts be about?<textarea name="brief" rows="2" placeholder="Daily NEET biology question with the answer the next day, friendly tone, invite students to the free mock test"></textarea></label>
+        <div class="row"><label class="grow">Days<select name="days"><option>7</option><option>14</option><option selected>30</option></select></label>
+        <label class="grow">Language<select name="language"><option>English</option><option>Tamil</option><option>Tamil and English mixed</option><option>Hindi</option><option>Hindi and English mixed</option><option>Malayalam</option><option>Telugu</option><option>Kannada</option></select></label></div>
+        <label>Link to add to every post (optional)<input name="link" type="url" placeholder="https://"></label>
+        <button ${ME.ai && ME.limits.ai ? "" : "disabled"}>Write posts</button></form>
     </div>`).join("") : `<p class="empty">${ME.limits.automations ? "No automations yet." : 'Daily automations start on the <a href="#billing">Starter plan</a>.'}</p>`;
 }
 $("#auForm").addEventListener("submit", (e) => {
@@ -203,19 +209,49 @@ $("#auList").addEventListener("click", async (e) => {
 $("#auList").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target;
+  if (f.dataset.ai) {
+    const btn = f.querySelector("button"); btn.disabled = true; btn.textContent = "Writing…";
+    try { const r = await api(`/api/automations/${f.dataset.ai}/ai`, { body: Object.fromEntries(new FormData(f)) }); toast(`${r.added} posts written and added to the queue. Review them below.`); ME.usage.ai += r.added; renderAutomations(); }
+    catch (err) { toast(err.message); btn.disabled = false; btn.textContent = "Write posts"; }
+    return;
+  }
   try { const r = await api(`/api/automations/${f.dataset.id}/items`, { body: { items: f.items.value } }); toast(`${r.added} added to the queue`); renderAutomations(); } catch (err) { toast(err.message); }
 });
+
+function aiNote() {
+  if (!ME.ai) return '<p class="small">The AI writer is being switched on.</p>';
+  if (!ME.limits.ai) return '<p class="small">On the <a href="#billing">Growth and Agency plans</a>.</p>';
+  return `<p class="small">${ME.limits.ai - ME.usage.ai} AI posts left this month. Read them before they go out.</p>`;
+}
+
+// ---------- analytics ----------
+async function renderAnalytics() {
+  const d = await api("/api/analytics");
+  const clicks = d.daily.reduce((s, x) => s + x.clicks, 0), posts = d.daily.reduce((s, x) => s + x.posts, 0);
+  const sent = d.byChannel.reduce((s, x) => s + x.sent, 0), failed = d.byChannel.reduce((s, x) => s + x.failed, 0);
+  const best = d.bestHours[0];
+  $("#anStats").innerHTML = [["Posts published", posts], ["Link clicks", clicks], ["Deliveries sent", sent], ["Failed deliveries", failed], ["Best hour for clicks", best ? `${String(best.hour).padStart(2, "0")}:00` : "–"]]
+    .map(([a, b]) => `<div><span class="small">${a}</span><b>${b}</b></div>`).join("");
+  const mx = Math.max(1, ...d.daily.map((x) => x.clicks));
+  $("#anChart").innerHTML = d.daily.map((x) => `<i style="height:${(x.clicks / mx) * 100}%" title="${x.day}: ${x.clicks} clicks, ${x.posts} posts"></i>`).join("");
+  const cmx = Math.max(1, ...d.clicksByType.map((x) => x.clicks));
+  const label = (t) => ME.types[t]?.label || t;
+  $("#anChannels").innerHTML = (d.clicksByType.length ? '<div class="lbl">Clicks</div>' + d.clicksByType.map((x) => `<div class="hbar"><span>${esc(label(x.channel_type))}</span><i style="width:${(x.clicks / cmx) * 100}%"></i><span>${x.clicks}</span></div>`).join("") : '<p class="empty">No clicks yet. Add a link to your posts to see them here.</p>')
+    + (d.byChannel.length ? '<div class="lbl" style="margin-top:16px">Deliveries</div>' + d.byChannel.map((c) => `<div class="hbar"><span>${esc(c.name)}</span><span class="small">${c.sent} sent${c.failed ? `, <span style="color:var(--bad)">${c.failed} failed</span>` : ""}</span><span></span></div>`).join("") : "");
+  $("#anTop").innerHTML = d.top.length ? d.top.map((p) => `<div class="item row between"><span>${esc(p.text)}</span><b>${p.clicks} clicks</b></div>`).join("") : '<p class="empty">No clicks yet.</p>';
+}
 
 // ---------- API ----------
 async function renderApi() {
   const keys = await api("/api/keys");
-  $("#keyList").innerHTML = keys.length ? keys.map((k) => `<div class="item row between"><div><code>${esc(k.prefix)}…</code><div class="small">created ${when(k.created_at)}${k.last_used_at ? ` · last used ${when(k.last_used_at)}` : ""}</div></div><button class="ghost danger" data-del="${k.id}">Revoke</button></div>`).join("") : `<p class="empty">${ME.limits.api || ME.user.admin ? "No API keys yet." : 'The API is on the <a href="#billing">Agency / API plan</a>.'}</p>`;
+  $("#keyList").innerHTML = keys.length ? keys.map((k) => `<div class="item row between"><div><code>${esc(k.prefix)}…</code><div class="small">created ${when(k.created_at)}${k.last_used_at ? ` · last used ${when(k.last_used_at)}` : ""}</div></div><button class="ghost danger" data-del="${k.id}">Revoke</button></div>`).join("") : `<p class="empty">${ME.limits.api ? "No API keys yet." : 'The API is on the <a href="#billing">Agency / API plan</a>.'}</p>`;
   $("#apiDoc").textContent = `curl ${location.origin}/v1/posts \\
   -H "Authorization: Bearer sk_live_..." \\
   -H "Content-Type: application/json" \\
   -d '{
     "text": "New batch starts Monday",
     "link": "https://example.com",
+    "image_url": "https://example.com/photo.jpg",
     "channels": ["telegram", "facebook", "whatsapp"],
     "audience": "Customers",
     "schedule_at": "2027-01-05T09:00:00+05:30"
@@ -235,8 +271,8 @@ $("#keyList").addEventListener("click", async (e) => {
 const FEATURES = {
   free: ["3 channels", "30 posts a month", "Scheduling"],
   starter: ["All channels", "Unlimited posts", "2 daily automations"],
-  growth: ["All channels", "Unlimited posts", "Unlimited automations"],
-  agency: ["Everything in Growth", "Full API access", "Priority support"],
+  growth: ["All channels", "Unlimited posts", "Unlimited automations", "AI writer, 300 posts a month"],
+  agency: ["Everything in Growth", "AI writer, 1,000 posts a month", "Full API access", "Priority support"],
 };
 function renderBilling() {
   const cur = ME.workspace.plan;
@@ -267,24 +303,12 @@ $("#planCards").addEventListener("click", (e) => {
   });
 });
 
-// ---------- admin ----------
-async function renderAdmin() {
-  const d = await api("/api/admin");
-  const planSel = (u) => `<select data-ws="${u.ws_id}">${Object.keys(ME.plans).map((p) => `<option ${p === u.plan ? "selected" : ""}>${p}</option>`).join("")}</select>`;
-  $("#adUsers").innerHTML = "<tr><th>Email</th><th>Business</th><th>Plan</th><th>Until</th><th>Posts</th><th>Joined</th></tr>" + d.users.map((u) => `<tr><td>${esc(u.email)}</td><td>${esc(u.business)}</td><td>${planSel(u)}</td><td>${u.plan_until ? when(u.plan_until) : ""}</td><td>${u.posts}</td><td>${when(u.created_at)}</td></tr>`).join("");
-  $("#adWait").innerHTML = "<tr><th>Name</th><th>Phone</th><th>Email</th><th>Business</th><th>Joined</th></tr>" + (d.waitlist.map((w) => `<tr><td>${esc(w.name)}</td><td>${esc(w.phone)}</td><td>${esc(w.email || "")}</td><td>${esc(w.business || "")}</td><td>${when(w.created_at)}</td></tr>`).join("") || '<tr><td colspan="5">No one yet.</td></tr>');
-}
-$("#adUsers").addEventListener("change", async (e) => {
-  const ws = e.target.dataset.ws; if (!ws) return;
-  try { await api("/api/admin/plan", { body: { ws_id: Number(ws), plan: e.target.value, days: 30 } }); toast("Plan set for 30 days"); renderAdmin(); } catch (err) { toast(err.message); }
-});
-
 // ---------- routing ----------
-const VIEWS = { compose: renderCompose, posts: renderPosts, channels: renderChannels, contacts: renderContacts, automations: renderAutomations, api: renderApi, billing: renderBilling, admin: renderAdmin };
+const VIEWS = { compose: renderCompose, posts: renderPosts, channels: renderChannels, contacts: renderContacts, automations: renderAutomations, analytics: renderAnalytics, api: renderApi, billing: renderBilling };
 async function route() {
   const h = location.hash.slice(1);
   if (!ME) { if (h === "login" || h === "signup") { mode = h; showAuth(); } return; }
-  const v = VIEWS[h] && (h !== "admin" || ME.user.admin) ? h : "compose";
+  const v = VIEWS[h] ? h : "compose";
   for (const k of Object.keys(VIEWS)) $("#v-" + k).hidden = k !== v;
   document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("on", a.hash === "#" + v));
   try { await VIEWS[v](); } catch (err) { toast(err.message); }
@@ -296,7 +320,6 @@ async function boot() {
   await loadBasics();
   $("#auth").hidden = true; $("#shell").hidden = false;
   $("#who").textContent = `${ME.workspace.name} · ${ME.plans[ME.workspace.plan].label} plan`;
-  $("#adminTab").hidden = !ME.user.admin;
   route();
 }
 boot();

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Senda admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:26px}
+.tiles div{background:var(--soft);border-radius:10px;padding:14px}.tiles b{display:block;font:500 28px Spectral,serif;white-space:nowrap}
+.mix{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.mix span{background:var(--soft);border-radius:16px;padding:4px 12px;font-size:14px}
+td select,td input{min-height:36px;padding:4px 8px;font-size:14px}td input{width:84px}td button{min-height:36px;padding:0 10px;font-size:14px}
+.sec{margin-top:34px}
+</style>
+</head><body>
+
+<div id="gate" hidden>
+ <div class="authbox">
+  <span class="logo">Senda admin</span>
+  <form id="setupForm" hidden novalidate>
+   <h1>Create the admin login</h1>
+   <p class="small">Find the setup code in Railway: senda project, senda-web, Deployments, View logs. Look for the line ADMIN SETUP CODE.</p>
+   <label>Setup code<input name="code" autocomplete="off" required></label>
+   <label>Admin username<input name="username" autocomplete="username" required></label>
+   <label>Password (10 or more characters)<input name="password" type="password" autocomplete="new-password" required></label>
+   <button class="pri" type="submit">Create admin</button>
+   <p class="err" id="setupErr" role="alert"></p>
+  </form>
+  <form id="loginForm" hidden novalidate>
+   <h1>Admin login</h1>
+   <label>Username<input name="username" autocomplete="username" required></label>
+   <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+   <button class="pri" type="submit">Log in</button>
+   <p class="err" id="loginErr" role="alert"></p>
+  </form>
+ </div>
+</div>
+
+<div id="dash" hidden>
+ <header class="bar"><span class="logo">Senda admin</span><span class="small" id="who"></span><button class="ghost" id="refresh">Refresh</button><button class="ghost" id="logout">Log out</button></header>
+ <main class="main">
+  <div class="tiles" id="tiles"></div>
+  <div class="row" style="gap:28px;align-items:flex-start">
+   <div><div class="lbl">Plans</div><div class="mix" id="planMix"></div></div>
+   <div><div class="lbl">Channels connected</div><div class="mix" id="chMix"></div></div>
+  </div>
+
+  <div class="sec row between"><h2 style="margin:0">Customers</h2><input id="search" placeholder="Search email or business" style="max-width:280px"></div>
+  <div class="scroll"><table id="users"></table></div>
+
+  <div class="sec"><h2>Payments</h2><div class="scroll"><table id="payments"></table></div></div>
+  <div class="sec"><h2>Failed deliveries</h2><p class="small">Most failures are expired tokens or missing permissions on the customer's side.</p><div class="scroll"><table id="failures"></table></div></div>
+  <div class="sec"><h2>Call-back requests from the website</h2><div class="scroll"><table id="waitlist"></table></div></div>
+
+  <form id="pwForm" class="sec card" style="max-width:420px" novalidate>
+   <h2>Change admin password</h2>
+   <label>Current password<input name="current" type="password" autocomplete="current-password"></label>
+   <label>New password<input name="password" type="password" autocomplete="new-password"></label>
+   <div class="row"><button type="submit">Change password</button><span class="msg" id="pwMsg" role="status"></span></div>
+  </form>
+ </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const when = (d) => d ? new Date(d).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "";
+const rupees = (p) => "₹" + Math.round(p / 100).toLocaleString("en-IN");
+const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); };
+const PLANS = ["free", "starter", "growth", "agency"];
+let DATA = null;
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && path === "/api/admin/overview") { boot(); throw new Error("Please log in."); }
+  if (!r.ok) throw new Error(d.error || "Something went wrong.");
+  return d;
+}
+
+function table(el, head, rows, empty) {
+  el.innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>` + (rows.length ? rows.join("") : `<tr><td colspan="${head.length}">${empty}</td></tr>`);
+}
+
+function renderUsers() {
+  const f = $("#search").value.trim().toLowerCase();
+  const list = DATA.users.filter((u) => !f || (u.email + " " + (u.business || "")).toLowerCase().includes(f));
+  table($("#users"), ["Email", "Business", "Plan", "Paid until", "Channels", "Posts", "Last post", "Joined", "Change plan"], list.map((u) => {
+    const active = u.plan !== "free" && u.plan_until && new Date(u.plan_until) > new Date();
+    return `<tr><td>${esc(u.email)}</td><td>${esc(u.business)}</td><td><span class="st ${active ? "sent" : ""}">${esc(active ? u.plan : "free")}</span></td><td>${active ? when(u.plan_until) : ""}</td><td>${u.channels}</td><td>${u.posts}</td><td>${when(u.last_post)}</td><td>${when(u.created_at)}</td>
+    <td><span class="row" style="gap:6px;flex-wrap:nowrap"><select data-plan="${u.ws_id}">${PLANS.map((p) => `<option ${p === (active ? u.plan : "free") ? "selected" : ""}>${p}</option>`).join("")}</select><input data-days="${u.ws_id}" type="number" min="1" value="30" aria-label="Days"><button data-set="${u.ws_id}">Set</button></span></td></tr>`;
+  }), "No customers yet.");
+}
+
+function render() {
+  const s = DATA.stats;
+  $("#tiles").innerHTML = [
+    ["Customers", s.users, `+${s.users_7d} this week`], ["Paying", s.paying, ""], ["Monthly revenue (est.)", rupees(s.mrr), "active paid plans"],
+    ["Paid last 30 days", rupees(s.revenue_30d), "via Razorpay"], ["Posts sent, 24 h", s.posts_24h, `${s.posts_30d} in 30 days`],
+    ["Failed deliveries, 24 h", s.failed_24h, ""], ["Scheduled", s.scheduled, ""], ["Call-back requests", s.waitlist, ""],
+  ].map(([a, b, c]) => `<div><span class="small">${a}</span><b>${esc(b)}</b><span class="small">${c}</span></div>`).join("");
+  $("#planMix").innerHTML = DATA.planMix.map((p) => `<span>${esc(p.plan)}: ${p.n}</span>`).join("") || '<span>none</span>';
+  $("#chMix").innerHTML = DATA.channelMix.map((c) => `<span>${esc(c.type)}: ${c.n}</span>`).join("") || '<span>none</span>';
+  renderUsers();
+  table($("#payments"), ["Date", "Customer", "Plan", "Amount", "Status", "Razorpay ID"], DATA.payments.map((p) => `<tr><td>${when(p.created_at)}</td><td>${esc(p.email)}</td><td>${esc(p.plan)}</td><td>${rupees(p.amount)}</td><td><span class="st ${p.status === "paid" ? "sent" : "pending"}">${esc(p.status)}</span></td><td>${esc(p.payment_id || "")}</td></tr>`), "No payments yet.");
+  table($("#failures"), ["When", "Customer", "Channel", "Error"], DATA.failures.map((f) => `<tr><td>${when(f.updated_at)}</td><td>${esc(f.email)}</td><td>${esc(f.channel_name)}</td><td>${esc(f.detail)}</td></tr>`), "No failures.");
+  table($("#waitlist"), ["When", "Name", "WhatsApp", "Email", "Business"], DATA.waitlist.map((w) => `<tr><td>${when(w.created_at)}</td><td>${esc(w.name)}</td><td><a href="https://wa.me/${esc(w.phone.replace(/\D/g, ""))}" target="_blank" rel="noopener">${esc(w.phone)}</a></td><td>${esc(w.email || "")}</td><td>${esc(w.business || "")}</td></tr>`), "No requests yet.");
+}
+
+async function load() { DATA = await api("/api/admin/overview"); render(); }
+
+$("#search").addEventListener("input", renderUsers);
+$("#refresh").addEventListener("click", () => load().then(() => toast("Updated")).catch((e) => toast(e.message)));
+$("#users").addEventListener("click", async (e) => {
+  const id = e.target.dataset.set; if (!id) return;
+  const plan = document.querySelector(`[data-plan="${id}"]`).value, days = Number(document.querySelector(`[data-days="${id}"]`).value) || 30;
+  try { await api("/api/admin/plan", { ws_id: Number(id), plan, days }); toast(plan === "free" ? "Moved to Free" : `${plan} for ${days} days`); load(); } catch (err) { toast(err.message); }
+});
+$("#logout").addEventListener("click", async () => { await api("/api/admin/logout", {}); boot(); });
+
+function gateForm(form, path, errEl) {
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector("button"); btn.disabled = true;
+    try { await api(path, Object.fromEntries(new FormData(form))); form.reset(); boot(); } catch (err) { errEl.textContent = err.message; } finally { btn.disabled = false; }
+  });
+}
+gateForm($("#setupForm"), "/api/admin/setup", $("#setupErr"));
+gateForm($("#loginForm"), "/api/admin/login", $("#loginErr"));
+$("#pwForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const m = $("#pwMsg");
+  try { await api("/api/admin/password", Object.fromEntries(new FormData(e.target))); e.target.reset(); m.className = "msg ok"; m.textContent = "Password changed."; }
+  catch (err) { m.className = "msg err"; m.textContent = err.message; }
+});
+
+async function boot() {
+  const st = await api("/api/admin/state");
+  if (st.admin) {
+    $("#gate").hidden = true; $("#dash").hidden = false; $("#who").textContent = `Logged in as ${st.admin.username}`;
+    try { await load(); } catch (e) { toast(e.message); }
+  } else {
+    $("#dash").hidden = true; $("#gate").hidden = false;
+    $("#setupForm").hidden = !st.needsSetup; $("#loginForm").hidden = st.needsSetup;
+  }
+}
+boot();
+})();
+</script>
+</body></html>

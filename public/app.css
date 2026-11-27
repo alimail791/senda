@@ -52,3 +52,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.chart{display:flex;align-items:flex-end;gap:3px;height:160px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.chart i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.hbar{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0}
+.hbar i{display:block;height:12px;border-radius:3px;background:var(--acc)}
+.aiform{background:var(--soft);border-radius:10px;padding:14px;margin-top:10px}

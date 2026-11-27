@@ -1,6 +1,7 @@
 import { q, one, all, pool } from "./db.js";
 import { TYPES } from "./channels.js";
 import { decrypt } from "./crypto.js";
+import { randomBytes } from "node:crypto";
 
 const TZ = "Asia/Kolkata";
 
@@ -24,10 +25,22 @@ async function runAutomations() {
        RETURNING *`, [a.id]);
     if (!item) { console.log(`automation ${a.id}: queue empty, skipped today`); continue; }
     await q(
-      `INSERT INTO posts (workspace_id, text, link, image_url, channel_ids, audience_list, status, run_at, source)
-       VALUES ($1,$2,$3,$4,$5,$6,'scheduled',now(),'automation')`,
-      [a.workspace_id, item.text, item.link, item.image_url, a.channel_ids, a.audience_list]);
+      `INSERT INTO posts (workspace_id, text, link, image_url, video_url, channel_ids, audience_list, status, run_at, source)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,'scheduled',now(),'automation')`,
+      [a.workspace_id, item.text, item.link, item.image_url, item.video_url, a.channel_ids, a.audience_list]);
   }
+}
+
+// Each channel gets its own short link, so clicks can be counted per channel.
+const BASE = (process.env.PUBLIC_URL || "https://senda.vasulbook.com").replace(/\/$/, "");
+async function withTrackedLink(post, type) {
+  if (!post.link) return post;
+  for (let i = 0; i < 5; i++) {
+    const code = randomBytes(5).toString("base64url");
+    const r = await q("INSERT INTO links (code, workspace_id, post_id, channel_type, url) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING", [code, post.workspace_id, post.id, type, post.link]);
+    if (r.rowCount) return { ...post, link: `${BASE}/r/${code}` };
+  }
+  return post;
 }
 
 export async function deliver(post) {
@@ -46,12 +59,15 @@ export async function deliver(post) {
             ? await all(`SELECT DISTINCT ON (${col}) name, phone, email FROM contacts WHERE workspace_id=$1 AND list=$2 AND coalesce(${col},'') <> '' LIMIT 5000`, [post.workspace_id, post.audience_list])
             : [];
         }
-        detail = await t.send(decrypt(ch.config_enc), post, contacts);
+        if (t.broadcast && !contacts.length) throw new Error(`No ${t.broadcast === "email" ? "email addresses" : "phone numbers"} in the chosen contact list`);
+        if (t.needs === "image" && !post.image_url) throw new Error("This channel needs an image URL");
+        if (t.needs === "video" && !post.video_url) throw new Error("This channel needs a video URL");
+        detail = await t.send(decrypt(ch.config_enc), await withTrackedLink(post, ch.type), contacts);
         status = "sent";
         break;
       } catch (e) {
         detail = e.message;
-        if (/needs an image|No phone|No email/.test(detail)) break;
+        if (/needs an? (image|video)|No phone|No email/.test(detail)) break;
       }
     }
     if (status === "sent") sent++;

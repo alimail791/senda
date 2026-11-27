@@ -94,5 +94,32 @@ export async function migrate() {
       plan TEXT NOT NULL, order_id TEXT UNIQUE NOT NULL, payment_id TEXT, amount INT NOT NULL,
       status TEXT NOT NULL DEFAULT 'created', created_at TIMESTAMPTZ DEFAULT now()
     );
+
+    ALTER TABLE posts ADD COLUMN IF NOT EXISTS video_url TEXT;
+    ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS video_url TEXT;
+
+    CREATE TABLE IF NOT EXISTS links (
+      code TEXT PRIMARY KEY, workspace_id INT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+      post_id INT REFERENCES posts(id) ON DELETE CASCADE, channel_type TEXT, url TEXT NOT NULL,
+      clicks INT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS clicks (
+      id BIGSERIAL PRIMARY KEY, code TEXT NOT NULL REFERENCES links(code) ON DELETE CASCADE, at TIMESTAMPTZ DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS clicks_code_at ON clicks(code, at);
+
+    CREATE TABLE IF NOT EXISTS ai_usage (
+      workspace_id INT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, month TEXT NOT NULL,
+      posts INT NOT NULL DEFAULT 0, PRIMARY KEY (workspace_id, month)
+    );
+
+    CREATE TABLE IF NOT EXISTS admins (
+      id SERIAL PRIMARY KEY, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS admin_sessions (
+      token_hash TEXT PRIMARY KEY, admin_id INT NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+      expires_at TIMESTAMPTZ NOT NULL
+    );
   `);
 }

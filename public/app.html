@@ -28,7 +28,7 @@
   <button id="logout" class="ghost">Log out</button>
  </header>
  <nav id="tabs" class="tabs">
-  <a href="#compose">Compose</a><a href="#posts">Posts</a><a href="#channels">Channels</a><a href="#contacts">Contacts</a><a href="#automations">Daily automations</a><a href="#api">API</a><a href="#billing">Plan</a><a href="#admin" id="adminTab" hidden>Admin</a>
+  <a href="#compose">Compose</a><a href="#posts">Posts</a><a href="#channels">Channels</a><a href="#contacts">Contacts</a><a href="#automations">Daily automations</a><a href="#analytics">Analytics</a><a href="#api">API</a><a href="#billing">Plan</a>
  </nav>
  <main class="main">
 
@@ -38,7 +38,8 @@
      <h2>New post</h2>
      <label>Message<textarea name="text" rows="6" required placeholder="What do you want to tell your customers?"></textarea></label>
      <label>Link (optional)<input name="link" type="url" placeholder="https://"></label>
-     <label>Image URL (optional, needed for Instagram)<input name="image_url" type="url" placeholder="https://.../photo.jpg"></label>
+     <label>Image URL (optional; Instagram and Pinterest need one)<input name="image_url" type="url" placeholder="https://.../photo.jpg"></label>
+     <label>Video URL, MP4 (optional; YouTube needs one)<input name="video_url" type="url" placeholder="https://.../video.mp4"></label>
      <div class="lbl">Post to</div>
      <div class="chips" id="composeChannels"></div>
      <label id="audRow" hidden>Contact list for WhatsApp and email<select name="audience" id="composeAudience"></select></label>
@@ -126,9 +127,14 @@
    <p class="small">Prices exclude GST. Each payment adds 30 days. WhatsApp message charges are billed by Meta to your own WhatsApp Business account.</p>
   </section>
 
-  <section id="v-admin" hidden>
-   <h2>Users</h2><div class="scroll"><table id="adUsers"></table></div>
-   <h2 style="margin-top:28px">Waitlist</h2><div class="scroll"><table id="adWait"></table></div>
+  <section id="v-analytics" hidden>
+   <h2>Last 30 days</h2>
+   <div class="stats" id="anStats" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))"></div>
+   <div class="grid">
+    <div class="col"><h2>Link clicks by day</h2><div id="anChart" class="chart"></div><p class="small">Links in your posts are shortened to senda.vasulbook.com/r/... so each click is counted by channel.</p></div>
+    <div class="col"><h2>By channel</h2><div id="anChannels"></div></div>
+   </div>
+   <h2 style="margin-top:28px">Top posts by clicks</h2><div id="anTop"></div>
   </section>
  </main>
 </div>
