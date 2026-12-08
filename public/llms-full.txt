@@ -1,0 +1,212 @@
+# Senda: full reference
+
+What it is: Senda is a web app that publishes one post to social media, Telegram, Discord, WhatsApp broadcasts, SMS and email from one dashboard or one API call.
+Who makes it: Senda is a VasulBook product (vasulbook.com).
+Who it is for: Indian shops and local businesses, coaching centres and tutors, schools, clinics, digital marketing agencies and developers.
+Channels: Facebook Page, Instagram, YouTube and Shorts, X, LinkedIn, Threads, Pinterest, Google Business Profile, Telegram, Discord, WhatsApp broadcast, SMS (MSG91, Twilio), Email, Webhooks (Zapier, Make).
+Key features: Scheduling; daily automations that post the next item from a content queue; an AI writer in English, Tamil, Hindi, Malayalam and more; contact lists for broadcasts; click tracking by channel and day; REST API and webhooks.
+Pricing: Free ₹0; Starter ₹499/month; Growth ₹1,499/month; Agency / API ₹4,999/month. Prices exclude GST. Paid by UPI or card.
+Message charges: Users connect their own WhatsApp Business and SMS (MSG91 or Twilio) accounts; Meta and the SMS provider bill message charges directly. Senda adds no markup.
+Website: https://senda.vasulbook.com/
+Sign up: https://senda.vasulbook.com/app#signup (free plan, no card needed)
+
+## Plans
+- Free, ₹0, for to try it out: 1 brand, 3 social channels; 30 posts a month; Scheduling
+- Starter, ₹499 per month excluding GST, for a shop or a tutor: All channels; Unlimited posts; 2 daily automations
+- Growth, ₹1,499 per month excluding GST, for coaching centres, growing businesses: All channels; Unlimited daily automations; AI writer, 300 posts a month; Click analytics
+- Agency / API, ₹4,999 per month excluding GST, for agencies and developers: Everything in Growth; AI writer, 1,000 posts a month; Full API access
+
+## WhatsApp broadcast software that also posts everywhere else
+URL: https://senda.vasulbook.com/whatsapp-broadcast-software
+Send offers, updates and reminders to your WhatsApp customer lists on a schedule, and publish the same message to Instagram, Facebook, Telegram, SMS and email in the same click.
+- Use your own WhatsApp Business number: Connect your WhatsApp Business account once. Messages go out from your number, and Meta bills message charges to you directly at its own rates. Senda adds nothing on top.
+- Broadcast lists you control: Import contacts and group them into lists such as "All customers", "Class 12 parents" or "Repeat buyers", then choose the list when you post.
+- Schedule or automate daily: Pick a date and time, or set a daily automation like "offer of the day at 6:30 pm". Senda sends the next item from your content queue every day.
+- One post, every channel: The same message can go to WhatsApp, SMS, email and your social media pages at once, so customers see it wherever they read.
+- Track what gets clicks: Links are tracked, so you can see clicks by channel and by day and learn which broadcasts actually bring customers back.
+Popular uses: Daily offers from a shop or supermarket; Batch announcements and test reminders from a coaching centre; Clinic timings, health camps and festival greetings; New arrivals and sale alerts for a boutique.
+
+## Bulk SMS campaigns, scheduled, alongside every other channel
+URL: https://senda.vasulbook.com/bulk-sms-software
+Connect your MSG91 or Twilio account, upload your contact list, and send SMS campaigns on a schedule. The same message can go to WhatsApp, email and your social pages too.
+- Bring your own SMS provider: Connect MSG91 or Twilio. Your provider bills SMS charges to you directly at its own rates, and Senda adds nothing on top.
+- Reach people without smartphones or data: SMS still reaches parents, older customers and rural audiences who may miss a social media post.
+- Schedule and repeat: Send now, schedule for a date and time, or run a daily automation that sends the next message in your queue.
+- Combine with WhatsApp and email: Send one announcement as SMS, WhatsApp broadcast and email together, and see delivery status for each channel.
+Popular uses: Exam date and fee reminders for students and parents; Shop sale alerts and festival offers; Event and admission announcements; Appointment-day notices for clinics.
+
+## Email campaigns without a separate email tool
+URL: https://senda.vasulbook.com/email-campaign-software
+Write your update once and send it as an email campaign, a WhatsApp broadcast and a social media post together. Schedule it, or let a daily automation send it for you.
+- Lists and audiences: Keep your contacts in Senda, group them into lists, and choose who gets each email.
+- Same content, every channel: The text, link and image you write for email can also go to Instagram, Facebook, Telegram, WhatsApp and SMS.
+- Scheduled and daily sends: Send a newsletter on a fixed day, or run a daily tip or offer automatically from your content queue.
+- Click tracking: Every link is tracked so you see which emails and channels bring clicks.
+Popular uses: Weekly newsletter for a coaching institute; New product announcements for an online store; Monthly updates to parents or members; Agency reports and client updates.
+
+## A social media scheduler built for Indian businesses
+URL: https://senda.vasulbook.com/social-media-scheduler
+Plan a week or a month of posts and publish them to every social platform from one dashboard. Pay in rupees by UPI, and add WhatsApp, SMS and email to the same post.
+- Every major platform: Facebook Page, Instagram, YouTube and Shorts, X, LinkedIn, Threads, Pinterest, Google Business Profile, Telegram and Discord.
+- Right format for each channel: Senda sends the text, link and image in the format each channel expects, and shows delivery status per channel.
+- Daily posting on autopilot: Fill a content queue once and set a time. Senda posts the next item every day so your pages never go quiet.
+- Rupee pricing: Plans from ₹499 a month, paid by UPI or card, instead of dollar subscriptions.
+- More than social: Unlike social-only schedulers, the same post can also go out as a WhatsApp broadcast, SMS and email.
+Popular uses: Shops posting daily offers; Coaching centres posting a question of the day; Restaurants posting the day's menu; Agencies managing several brands.
+
+## Auto-post to YouTube, Instagram and Facebook every day
+URL: https://senda.vasulbook.com/youtube-instagram-auto-post
+Load your posts and videos into a queue, pick a time, and Senda publishes the next one every day to YouTube and Shorts, Instagram, Facebook and any other channel you choose.
+- Set once, post daily: Create an automation such as "tip of the day at 9 am". Senda takes the next item in your queue and posts it every day.
+- Videos and images: Post text, links, images and videos. Each channel gets the format it supports.
+- Never run out of posts: Use the AI writer to fill a month of captions from one short brief, in English, Tamil, Hindi, Malayalam and more.
+- See what works: Tracked links show clicks by channel and the best hour to post.
+Popular uses: A tutor posting one short lesson video a day; A shop posting product reels; A creator cross-posting Shorts and Reels; A clinic posting daily health tips.
+
+## An AI writer that creates a month of posts in your language
+URL: https://senda.vasulbook.com/ai-post-generator
+Describe your business and what you want to say. Senda's AI writer drafts a month of posts in English, Tamil, Hindi, Malayalam or another Indian language. You review them, and they go out one a day.
+- Indian languages: Write for your customers in the language they read: English, Tamil, Hindi, Malayalam and more.
+- From brief to calendar: One short brief becomes a queue of posts that a daily automation publishes for you.
+- You stay in control: Edit or remove any post before it goes out.
+- Posts everywhere: Every post can go to social media, WhatsApp, SMS and email together.
+Popular uses: Daily motivation or study tips for students; Product highlights for a shop; Health awareness posts for a clinic; Content calendars for agency clients.
+
+## One API call. Every channel.
+URL: https://senda.vasulbook.com/social-media-posting-api
+Publish from your own app, website or CRM to social media, Telegram, WhatsApp broadcasts, SMS and email with a single REST call. Senda retries failures and reports delivery for each channel.
+- Simple REST endpoint: POST /v1/posts with text, a link, an image or video, the channels, an optional audience list and an optional schedule time.
+- Retries and delivery status: Senda retries failed sends and reports status per channel. GET /v1/posts/:id returns the result.
+- Webhooks: Get notified when posts are sent, clicked or replied to, or connect Zapier and Make.
+- Priced in rupees: Full API access is part of the Agency / API plan at ₹4,999 a month, excluding GST.
+Popular uses: SaaS products posting updates for their users; E-commerce stores announcing new products automatically; Agencies building client dashboards; Schools and coaching apps sending notices.
+
+## Fill your batches with daily posts that run themselves
+URL: https://senda.vasulbook.com/coaching-centre-marketing
+Coaching centres and tutors use Senda to post a question of the day, results, batch openings and reminders to social media, WhatsApp, SMS and email, without spending an hour a day on it.
+- Question of the day on autopilot: Load a month of questions and set "9 am every day". Senda posts the next one to Instagram, YouTube, Telegram and WhatsApp.
+- Reach parents where they read: Send fee reminders, test schedules and results to parents by WhatsApp broadcast and SMS.
+- Admissions season campaigns: Announce new batches, demo classes and scholarship tests on every channel at once, and track which channel brings enquiries.
+- AI writer in Tamil, Hindi and more: Draft a month of study tips or motivational posts in the language your students use.
+Popular uses: NEET, JEE and board exam coaching; Spoken English and language institutes; Home tutors and online teachers; Music, dance and skill academies.
+
+## Notices to every parent, on every channel, in one step
+URL: https://senda.vasulbook.com/school-parent-messaging
+Schools and colleges use Senda to send circulars, holiday notices, fee reminders and event updates by WhatsApp broadcast, SMS and email, and to post the same news to their Facebook, Instagram and YouTube pages.
+- Lists by class or section: Group parent contacts into lists like "Class 10 A parents" and send only to the people who need it.
+- SMS for every parent: SMS reaches parents who do not use WhatsApp or check email.
+- Social pages that stay active: Event photos, results and achievements go to your school's social media from the same post.
+- Admissions campaigns: Schedule admission announcements across all channels and track clicks to your enquiry form.
+Popular uses: Holiday and exam notices; Fee due reminders; Annual day and sports day updates; Admission open announcements.
+
+## Today's offer, sent to every customer, every evening
+URL: https://senda.vasulbook.com/shop-offers-marketing
+Shops and local businesses use Senda to send their offer of the day to customers on WhatsApp and SMS, and to post it on Instagram, Facebook and Google Business Profile, all at once.
+- Offer of the day at 6:30 pm: Fill a week of offers and set a time. Senda sends the next one automatically every day.
+- Google Business Profile included: Post offers to your Google Business Profile so people searching nearby see them.
+- Your customers' WhatsApp: Broadcast to your customer list from your own WhatsApp Business number.
+- Know which offers work: Tracked links show clicks by channel and day, so you repeat the offers that bring people in.
+Popular uses: Supermarkets and grocery stores; Bakeries and restaurants; Clothing and mobile shops; Salons and gyms.
+
+## Keep patients informed without a marketing team
+URL: https://senda.vasulbook.com/clinic-marketing
+Clinics, dental practices and hospitals use Senda to share doctor timings, health camp news and daily health tips on social media, and to send updates to patients by WhatsApp, SMS and email.
+- Daily health tips: Use the AI writer to draft a month of health awareness posts in your patients' language, and post one a day.
+- Timings and closures: Announce changes in doctor availability or holiday closures on every channel at once.
+- Health camps and events: Promote free camps and new services across social media, WhatsApp and SMS.
+- Google Business Profile: Keep your listing active with regular posts so nearby patients find you.
+Popular uses: Dental and eye clinics; Multi-speciality hospitals; Physiotherapy and diagnostic centres; Pharmacies.
+
+## Run every client's posting from one place
+URL: https://senda.vasulbook.com/agency-social-media-tool
+Digital marketing agencies and freelancers use Senda to plan, write and publish client content across social media, WhatsApp, SMS and email, and to prove results with click analytics.
+- AI writer for content calendars: Turn a client brief into a month of posts in English or Indian languages. 1,000 AI posts a month on the Agency plan.
+- Offer more than social: Add WhatsApp broadcasts, SMS and email campaigns to your client packages from the same tool.
+- Reports clients understand: Clicks by channel and day, best posts and best hour to post.
+- Full API and webhooks: Connect Senda to your own dashboards, CRMs, Zapier or Make.
+Popular uses: Monthly social media retainers; WhatsApp marketing packages for local businesses; Product launch and festival campaigns; White-label posting inside your own app via the API.
+
+## FAQ
+Q: Is there a free plan?
+A: Yes. The Free plan costs ₹0, needs no card, and gives you 1 brand, 3 social channels and 30 posts a month with scheduling. Upgrade any time by UPI or card.
+
+Q: Who pays for WhatsApp and SMS message charges?
+A: You connect your own WhatsApp Business account and SMS provider (MSG91 or Twilio). Meta and your SMS provider bill message charges to you directly at their own rates. Senda adds nothing on top of those charges.
+
+Q: Do prices include GST?
+A: No. Senda's plan prices (₹499, ₹1,499 and ₹4,999 a month) exclude GST.
+
+Q: Which languages does the AI writer support?
+A: The AI writer creates posts in English, Tamil, Hindi, Malayalam and other Indian languages from a short brief. You review the posts before they go out.
+
+Q: How do I pay?
+A: Paid plans are billed in Indian rupees and can be paid by UPI or card.
+
+Q: Does Senda have an API?
+A: Yes. The Agency / API plan (₹4,999 a month) includes full REST API access: one POST /v1/posts call publishes to any mix of channels, and webhooks report when posts are sent, clicked or replied to.
+
+Q: Can I send bulk WhatsApp messages with Senda?
+A: Yes. Senda sends WhatsApp broadcasts to the contact lists you create, through your own WhatsApp Business account. You can send now, schedule for later or run a daily automation.
+
+Q: Will my number get blocked?
+A: Senda sends through the official WhatsApp Business setup that you connect, not through an unofficial app. Follow WhatsApp's rules: message people who have agreed to hear from you, and keep content useful.
+
+Q: Which SMS providers does Senda support?
+A: Senda currently connects to MSG91 and Twilio. You use your own account with the provider.
+
+Q: Does Senda charge per SMS?
+A: No. Senda charges a flat monthly plan. Your SMS provider bills SMS charges to you directly.
+
+Q: Can I send newsletters with Senda?
+A: Yes. Senda sends email campaigns to your contact lists, now or on a schedule, and can send the same content to your other channels at the same time.
+
+Q: Is Senda only for email?
+A: No. Email is one of many channels. Senda also posts to Facebook, Instagram, YouTube, X, LinkedIn, Threads, Pinterest, Google Business Profile, Telegram, Discord, WhatsApp broadcasts and SMS.
+
+Q: Which social media platforms can I schedule to?
+A: Facebook Page, Instagram, YouTube and Shorts, X, LinkedIn, Threads, Pinterest, Google Business Profile, Telegram and Discord.
+
+Q: How is Senda different from other social media schedulers?
+A: Senda also sends the same post as a WhatsApp broadcast, SMS and email, runs daily automations with an AI writer, and is priced in rupees with UPI payment.
+
+Q: Can Senda post to YouTube Shorts automatically?
+A: Yes. YouTube and Shorts are live channels. You can schedule a video or add it to a daily automation.
+
+Q: Can I post the same video to Instagram and YouTube at once?
+A: Yes. Choose both channels on the same post and Senda publishes to each.
+
+Q: How many AI posts do I get?
+A: The Growth plan (₹1,499 a month) includes 300 AI-written posts a month, and the Agency / API plan (₹4,999 a month) includes 1,000.
+
+Q: Do AI posts publish automatically?
+A: They go into your content queue. You review them, and a daily automation publishes one at the time you choose.
+
+Q: Which channels does the API support?
+A: The same channels as the dashboard: Facebook Page, Instagram, YouTube and Shorts, X, LinkedIn, Threads, Pinterest, Google Business Profile, Telegram, Discord, WhatsApp broadcast, SMS (MSG91, Twilio), email and webhooks.
+
+Q: How do I get an API key?
+A: Create an account, choose the Agency / API plan, and generate a key from the dashboard.
+
+Q: How can a coaching centre get more admissions online?
+A: Stay visible every day where students and parents are: post useful content daily on Instagram, YouTube and Telegram, and send batch announcements by WhatsApp and SMS. Senda automates all of this from one dashboard.
+
+Q: Which plan suits a coaching centre?
+A: Most coaching centres choose Growth at ₹1,499 a month: all channels, unlimited daily automations, 300 AI-written posts and click analytics. A single tutor can start on Starter at ₹499.
+
+Q: Can a school send WhatsApp messages to all parents?
+A: Yes. Connect the school's WhatsApp Business account, import parent contacts into lists, and send broadcasts now or on a schedule.
+
+Q: How do I send offers to my shop's customers on WhatsApp?
+A: Connect your WhatsApp Business account, add customer contacts to a list, write the offer once, and send it now or schedule a daily automation.
+
+Q: Which plan suits a small shop?
+A: Starter at ₹499 a month: all channels, unlimited posts and 2 daily automations. Try the Free plan first with no card.
+
+Q: Can a clinic use WhatsApp broadcasts for patients?
+A: Yes, for patients who have agreed to receive updates. Connect your WhatsApp Business account and send to the lists you create.
+
+Q: Which plan is for agencies?
+A: Agency / API at ₹4,999 a month: everything in Growth, 1,000 AI-written posts a month and full API access.
+
+Q: Can I change plans later?
+A: Yes. Start on Free and move to Starter, Growth or Agency / API from your dashboard when you need more.

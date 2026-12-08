@@ -1,0 +1,36 @@
+# Senda
+
+> Senda (https://senda.vasulbook.com) is a VasulBook product for Indian businesses: write a post once and publish it to social media, Telegram, Discord, WhatsApp broadcasts, SMS and email from one dashboard or one API call. Daily automations and an AI writer in Indian languages keep accounts active every day. Priced in rupees, free plan available.
+
+- What it is: Senda is a web app that publishes one post to social media, Telegram, Discord, WhatsApp broadcasts, SMS and email from one dashboard or one API call.
+- Who makes it: Senda is a VasulBook product (vasulbook.com).
+- Who it is for: Indian shops and local businesses, coaching centres and tutors, schools, clinics, digital marketing agencies and developers.
+- Channels: Facebook Page, Instagram, YouTube and Shorts, X, LinkedIn, Threads, Pinterest, Google Business Profile, Telegram, Discord, WhatsApp broadcast, SMS (MSG91, Twilio), Email, Webhooks (Zapier, Make).
+- Key features: Scheduling; daily automations that post the next item from a content queue; an AI writer in English, Tamil, Hindi, Malayalam and more; contact lists for broadcasts; click tracking by channel and day; REST API and webhooks.
+- Pricing: Free ₹0; Starter ₹499/month; Growth ₹1,499/month; Agency / API ₹4,999/month. Prices exclude GST. Paid by UPI or card.
+- Message charges: Users connect their own WhatsApp Business and SMS (MSG91 or Twilio) accounts; Meta and the SMS provider bill message charges directly. Senda adds no markup.
+- Website: https://senda.vasulbook.com/
+- Sign up: https://senda.vasulbook.com/app#signup (free plan, no card needed)
+
+## Pages
+
+- [Pricing](https://senda.vasulbook.com/pricing): plans and what each includes
+- [FAQ](https://senda.vasulbook.com/faq): answers about channels, charges, AI writer and API
+- [About](https://senda.vasulbook.com/about): fact sheet
+- [Live demo](https://senda.vasulbook.com/demo)
+- [WhatsApp broadcast](https://senda.vasulbook.com/whatsapp-broadcast-software): Send WhatsApp broadcasts to your customer lists from one dashboard, schedule them daily, and post the same message to Instagram, Facebook and email. From ₹499/month.
+- [Bulk SMS](https://senda.vasulbook.com/bulk-sms-software): Schedule bulk SMS campaigns through your MSG91 or Twilio account and send the same message to WhatsApp, email and social media. No markup on SMS charges.
+- [Email campaigns](https://senda.vasulbook.com/email-campaign-software): Send email campaigns to your lists on a schedule, and post the same update to WhatsApp, SMS and social media. Flat rupee pricing from ₹499/month, free plan available.
+- [Social media scheduler](https://senda.vasulbook.com/social-media-scheduler): Schedule posts to Instagram, Facebook, YouTube, X, LinkedIn, Threads, Pinterest and Google Business Profile from one dashboard. Pay in rupees by UPI. Free plan.
+- [Auto-post to YouTube & Instagram](https://senda.vasulbook.com/youtube-instagram-auto-post): Automatically post every day to YouTube Shorts, Instagram, Facebook and more from a content queue. Set it once and Senda publishes on time. Free plan, no card.
+- [AI post writer (Tamil, Hindi…)](https://senda.vasulbook.com/ai-post-generator): Turn a short brief into a month of social media posts in English, Tamil, Hindi, Malayalam and more. Review them, and Senda posts one a day on every channel.
+- [Posting API](https://senda.vasulbook.com/social-media-posting-api): A REST API to publish to Instagram, Facebook, YouTube, X, LinkedIn, Telegram, WhatsApp, SMS and email with one call. Webhooks, retries, delivery status. ₹4,999/month.
+- [Coaching centres & tutors](https://senda.vasulbook.com/coaching-centre-marketing): Post a daily question, batch updates and results to Instagram, YouTube, WhatsApp, SMS and email automatically. Built for coaching institutes and tutors in India.
+- [Schools & colleges](https://senda.vasulbook.com/school-parent-messaging): Send notices, holidays, fee reminders and event updates to parents by WhatsApp, SMS and email, and post them to your school's social pages in the same step.
+- [Shops & local businesses](https://senda.vasulbook.com/shop-offers-marketing): Post today's offer to WhatsApp, Instagram, Facebook and Google Business Profile automatically every evening. Made for shops and local businesses. From ₹499/month.
+- [Clinics & healthcare](https://senda.vasulbook.com/clinic-marketing): Post health tips, doctor timings and health camp news to social media, WhatsApp, SMS and email automatically. A simple marketing tool for clinics in India.
+- [Agencies & freelancers](https://senda.vasulbook.com/agency-social-media-tool): Manage client posting across social media, WhatsApp, SMS and email from one place, with an AI writer, daily automations, click analytics and a full API. ₹4,999/month.
+
+## Optional
+
+- [Full text for AI assistants](https://senda.vasulbook.com/llms-full.txt)
