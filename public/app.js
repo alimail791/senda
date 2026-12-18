@@ -280,7 +280,8 @@ function renderBilling() {
   $("#planCards").innerHTML = Object.entries(ME.plans).map(([k, p]) => `
     <div class="plan ${k === cur ? "on" : ""}"><b>${esc(p.label)}</b><span class="p">${p.price ? rupees(p.price) : "₹0"}<span class="small"> /month</span></span>
     <ul class="small">${FEATURES[k].map((f) => `<li>${f}</li>`).join("")}</ul>
-    ${k === "free" ? "" : `<button class="${k === cur ? "" : "pri"}" data-plan="${k}">${k === cur ? "Add 30 days" : "Upgrade"}</button>`}</div>`).join("");
+    ${k === "free" ? "" : `<button class="${k === cur ? "" : "pri"}" data-plan="${k}">${k === cur ? "Add 30 days" : "Upgrade"}</button>
+    <button data-plan="${k}" data-cycle="year" style="margin-top:6px">Pay yearly ${rupees(p.price * 10)} <span class="small">(2 months free)</span></button>`}</div>`).join("");
 }
 function loadRazorpay() {
   return new Promise((ok, no) => {
@@ -289,13 +290,14 @@ function loadRazorpay() {
   });
 }
 $("#planCards").addEventListener("click", (e) => {
-  const plan = e.target.dataset.plan; if (!plan) return;
-  busy(e.target, async () => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  const plan = btn.dataset.plan, cycle = btn.dataset.cycle === "year" ? "year" : "month"; if (!plan) return;
+  busy(btn, async () => {
     try {
-      const o = await api("/api/billing/order", { body: { plan } });
+      const o = await api("/api/billing/order", { body: { plan, cycle } });
       await loadRazorpay();
       new window.Razorpay({
-        key: o.key_id, order_id: o.order_id, amount: o.amount, currency: "INR", name: "Senda", description: `${ME.plans[plan].label} plan, 30 days`,
+        key: o.key_id, order_id: o.order_id, amount: o.amount, currency: "INR", name: "Senda", description: `${ME.plans[plan].label} plan, ${cycle === "year" ? "1 year" : "30 days"}`,
         prefill: { name: o.name || "", email: o.email }, theme: { color: "#1d2bd8" },
         handler: async (r) => { try { await api("/api/billing/verify", { body: r }); toast("Payment received. Plan upgraded."); await boot(); location.hash = "#billing"; } catch (err) { toast(err.message); } },
       }).open();

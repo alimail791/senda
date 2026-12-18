@@ -390,15 +390,17 @@ app.post("/api/billing/order", auth, wrap(async (req, res) => {
   if (!id || !secret) fail(503, "Online payment is not switched on yet. Message us on WhatsApp to upgrade.");
   const plan = clean(req.body.plan, 20);
   if (!PLANS[plan] || plan === "free") fail(400, "Choose a paid plan.");
-  const amount = PLANS[plan].price;
+  // Yearly (Dec 2026): 365 days for 10 months' price. Stored as "plan@year" on the payment.
+  const yearly = req.body.cycle === "year";
+  const amount = PLANS[plan].price * (yearly ? 10 : 1);
   const r = await fetch("https://api.razorpay.com/v1/orders", {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: "Basic " + Buffer.from(`${id}:${secret}`).toString("base64") },
-    body: JSON.stringify({ amount, currency: "INR", receipt: `ws${req.user.ws.id}-${Date.now()}`, notes: { workspace: String(req.user.ws.id), plan } }),
+    body: JSON.stringify({ amount, currency: "INR", receipt: `ws${req.user.ws.id}-${Date.now()}`, notes: { workspace: String(req.user.ws.id), plan, cycle: yearly ? "year" : "month" } }),
   });
   const order = await r.json();
   if (!r.ok) fail(502, order.error?.description || "Could not start the payment.");
-  await q("INSERT INTO payments (workspace_id, plan, order_id, amount) VALUES ($1,$2,$3,$4)", [req.user.ws.id, plan, order.id, amount]);
-  res.json({ key_id: id, order_id: order.id, amount, plan, name: req.user.name, email: req.user.email });
+  await q("INSERT INTO payments (workspace_id, plan, order_id, amount) VALUES ($1,$2,$3,$4)", [req.user.ws.id, yearly ? `${plan}@year` : plan, order.id, amount]);
+  res.json({ key_id: id, order_id: order.id, amount, plan, cycle: yearly ? "year" : "month", name: req.user.name, email: req.user.email });
 }));
 
 app.post("/api/billing/verify", auth, wrap(async (req, res) => {
@@ -409,7 +411,8 @@ app.post("/api/billing/verify", auth, wrap(async (req, res) => {
   if (!s || s.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(expected))) fail(400, "Payment could not be verified.");
   if (pay.status !== "paid") {
     await q("UPDATE payments SET status='paid', payment_id=$2 WHERE id=$1", [pay.id, p]);
-    await q(`UPDATE workspaces SET plan=$2, plan_until = greatest(coalesce(plan_until, now()), now()) + interval '30 days' WHERE id=$1`, [req.user.ws.id, pay.plan]);
+    const [planKey, cycle] = String(pay.plan).split("@");
+    await q(`UPDATE workspaces SET plan=$2, plan_until = greatest(coalesce(plan_until, now()), now()) + make_interval(days => $3) WHERE id=$1`, [req.user.ws.id, planKey, cycle === "year" ? 365 : 30]);
   }
   res.json({ ok: true });
 }));
